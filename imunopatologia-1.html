@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImunoPath — Plataforma de Estudos em Imunologia e Patologia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #f5f6fa;
+  --bg2: #ffffff;
+  --bg3: #eef0f8;
+  --surface: #ffffff;
+  --surface2: #f0f2fb;
+  --border: #dde0f0;
+  --text: #1a1d2e;
+  --text2: #4a4f6e;
+  --text3: #8890b5;
+  --blue: #2563eb;
+  --blue-light: #dbeafe;
+  --blue-mid: #3b82f6;
+  --navy: #1e3a8a;
+  --red: #c0392b;
+  --red-light: #fee2e2;
+  --red-mid: #ef4444;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --teal: #0d9488;
+  --teal-light: #ccfbf1;
+  --shadow: 0 1px 3px rgba(30,58,138,0.07), 0 4px 16px rgba(30,58,138,0.05);
+  --shadow-lg: 0 8px 32px rgba(30,58,138,0.12);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"] {
+  --bg: #0f1117;
+  --bg2: #16181f;
+  --bg3: #1c1f2a;
+  --surface: #1c1f2a;
+  --surface2: #23273a;
+  --border: #2d3250;
+  --text: #e8eaf6;
+  --text2: #9da8d0;
+  --text3: #5a6390;
+  --blue-light: #1e3a8a30;
+  --red-light: #7f1d1d30;
+  --green-light: #14532d30;
+  --amber-light: #78350f30;
+  --purple-light: #4c1d9530;
+  --teal-light: #134e4a30;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input { font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg3); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ===== LAYOUT ===== */
+.app { display: flex; min-height: 100vh; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform var(--transition), box-shadow var(--transition);
+  overflow-y: auto;
+}
+.sidebar-header {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--blue), var(--navy));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-family: 'DM Serif Display', serif; font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.35);
+}
+.logo-text { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; }
+.logo-sub { font-size: 10px; color: var(--text3); font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+
+.sidebar-search {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-search input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px 8px 32px;
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+  position: relative;
+}
+.sidebar-search-wrap { position: relative; }
+.sidebar-search-wrap::before {
+  content: '⌕'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 16px; pointer-events: none; z-index: 1;
+}
+.sidebar-search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+.sidebar-nav { padding: 12px 8px; flex: 1; }
+.nav-section { margin-bottom: 4px; }
+.nav-section-title {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text3);
+  padding: 8px 12px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  font-size: 13.5px; font-weight: 500; color: var(--text2);
+  cursor: pointer; transition: all var(--transition);
+  width: 100%;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--blue-light); color: var(--blue); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-item .badge {
+  margin-left: auto; background: var(--blue); color: white;
+  font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 99px;
+}
+.nav-sub { padding-left: 20px; }
+.nav-sub .nav-item { font-size: 13px; font-weight: 400; }
+
+/* ===== MAIN ===== */
+.main {
+  margin-left: 280px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-search {
+  flex: 1; max-width: 500px;
+  position: relative;
+}
+.topbar-search input {
+  width: 100%; background: var(--bg3);
+  border: 1.5px solid var(--border); border-radius: 99px;
+  padding: 9px 20px 9px 42px; font-size: 14px; color: var(--text);
+  outline: none; transition: all var(--transition);
+}
+.topbar-search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--surface); }
+.topbar-search input::placeholder { color: var(--text3); }
+.topbar-search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 18px; pointer-events: none;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.topbar-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 99px;
+  background: var(--surface2); color: var(--text2);
+  font-size: 16px; transition: all var(--transition);
+  border: 1px solid var(--border);
+}
+.topbar-btn:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+.topbar-btn.active { background: var(--blue); color: white; }
+.progress-bar-top { height: 3px; background: var(--border); position: absolute; bottom: 0; left: 0; right: 0; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-mid)); width: 35%; border-radius: 99px; }
+.hamburger { display: none; }
+
+/* ===== PAGE CONTENT ===== */
+.page { padding: 32px; flex: 1; }
+.page.hidden { display: none; }
+
+/* ===== HOME PAGE ===== */
+.home-hero {
+  background: linear-gradient(135deg, var(--navy) 0%, #2563eb 60%, #3b82f6 100%);
+  border-radius: 20px; padding: 40px 48px;
+  color: white; margin-bottom: 32px;
+  position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute; top: -50%; right: -10%;
+  width: 400px; height: 400px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.home-hero::after {
+  content: '';
+  position: absolute; bottom: -60%; right: 15%;
+  width: 300px; height: 300px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+}
+.hero-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  opacity: 0.7; margin-bottom: 10px;
+}
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(26px, 4vw, 40px); line-height: 1.2; margin-bottom: 12px;
+}
+.hero-title em { font-style: italic; opacity: 0.85; }
+.hero-desc { font-size: 15px; opacity: 0.8; max-width: 480px; line-height: 1.6; margin-bottom: 24px; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 22px; border-radius: 99px; font-size: 14px;
+  font-weight: 600; font-family: 'DM Sans', sans-serif;
+  transition: all var(--transition); cursor: pointer; border: none;
+}
+.btn-white { background: white; color: var(--navy); }
+.btn-white:hover { background: var(--blue-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+.btn-ghost { background: rgba(255,255,255,0.12); color: white; border: 1.5px solid rgba(255,255,255,0.3); }
+.btn-ghost:hover { background: rgba(255,255,255,0.22); transform: translateY(-1px); }
+.btn-primary { background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.btn-primary:hover { background: var(--navy); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+.btn-danger { background: var(--red); color: white; box-shadow: 0 2px 8px rgba(192,57,43,0.3); }
+.btn-danger:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* STATS ROW */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+  transition: all var(--transition); box-shadow: var(--shadow);
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stat-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.stat-icon.blue { background: var(--blue-light); }
+.stat-icon.red { background: var(--red-light); }
+.stat-icon.green { background: var(--green-light); }
+.stat-icon.amber { background: var(--amber-light); }
+.stat-val { font-size: 26px; font-weight: 700; line-height: 1; }
+.stat-lbl { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 22px; }
+.section-title span { color: var(--blue); }
+.section-link { font-size: 13px; color: var(--blue); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+/* CATEGORY CARDS */
+.categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-bottom: 40px; }
+.category-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 24px;
+  cursor: pointer; transition: all var(--transition); box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.category-card::before {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 100px; height: 100px; border-radius: 0 0 0 100%;
+  opacity: 0.06; transition: all var(--transition);
+}
+.category-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
+.category-card:hover::before { opacity: 0.12; }
+.category-card.red::before, .category-card.red:hover { border-color: var(--red-light); }
+.category-card.red::before { background: var(--red); }
+.category-card.blue::before, .category-card.blue:hover { border-color: var(--blue-light); }
+.category-card.blue::before { background: var(--blue); }
+.category-card.green::before, .category-card.green:hover { border-color: var(--green-light); }
+.category-card.green::before { background: var(--green); }
+.category-card.amber::before, .category-card.amber:hover { border-color: var(--amber-light); }
+.category-card.amber::before { background: var(--amber); }
+.category-card.purple::before, .category-card.purple:hover { border-color: var(--purple-light); }
+.category-card.purple::before { background: var(--purple); }
+.category-card.teal::before, .category-card.teal:hover { border-color: var(--teal-light); }
+.category-card.teal::before { background: var(--teal); }
+
+.cat-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.cat-icon {
+  width: 48px; height: 48px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.cat-icon.red { background: var(--red-light); }
+.cat-icon.blue { background: var(--blue-light); }
+.cat-icon.green { background: var(--green-light); }
+.cat-icon.amber { background: var(--amber-light); }
+.cat-icon.purple { background: var(--purple-light); }
+.cat-icon.teal { background: var(--teal-light); }
+.cat-title { font-family: 'DM Serif Display', serif; font-size: 19px; line-height: 1.2; }
+.cat-subtitle { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.cat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tag {
+  font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 99px;
+  border: 1px solid var(--border); color: var(--text3); background: var(--surface2);
+  transition: all var(--transition); cursor: pointer;
+}
+.tag:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.cat-footer { display: flex; align-items: center; justify-content: space-between; }
+.cat-count { font-size: 12px; color: var(--text3); }
+.cat-arrow {
+  width: 32px; height: 32px; border-radius: 99px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all var(--transition);
+}
+.red .cat-arrow { background: var(--red-light); color: var(--red); }
+.blue .cat-arrow { background: var(--blue-light); color: var(--blue); }
+.green .cat-arrow { background: var(--green-light); color: var(--green); }
+.amber .cat-arrow { background: var(--amber-light); color: var(--amber); }
+.purple .cat-arrow { background: var(--purple-light); color: var(--purple); }
+.teal .cat-arrow { background: var(--teal-light); color: var(--teal); }
+.category-card:hover .cat-arrow { transform: translateX(3px); }
+
+/* ===== TOPIC DETAIL PAGE ===== */
+.detail-header {
+  display: flex; align-items: flex-start; gap: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 28px 32px; margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+.detail-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--text3); font-size: 13px; font-weight: 500;
+  margin-bottom: 20px; cursor: pointer; transition: color var(--transition);
+}
+.detail-back:hover { color: var(--blue); }
+.detail-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+.detail-meta h1 { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.2; margin-bottom: 6px; }
+.detail-meta p { color: var(--text2); font-size: 15px; line-height: 1.6; }
+.detail-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.chip {
+  font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px;
+  letter-spacing: 0.3px;
+}
+.chip.blue { background: var(--blue-light); color: var(--blue); }
+.chip.red { background: var(--red-light); color: var(--red); }
+.chip.green { background: var(--green-light); color: var(--green); }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 28px; overflow-x: auto; padding-bottom: 0; }
+.tab-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 18px; font-size: 13.5px; font-weight: 600; color: var(--text3);
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+  white-space: nowrap; cursor: pointer; transition: all var(--transition); border-radius: 8px 8px 0 0;
+}
+.tab-btn:hover { color: var(--text); background: var(--surface2); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: var(--blue-light); }
+
+/* CONTENT SECTIONS */
+.content-grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+.content-main {}
+.content-side {}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+  box-shadow: var(--shadow); transition: box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-title {
+  font-family: 'DM Serif Display', serif; font-size: 18px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title .icon { font-size: 20px; }
+.card p { color: var(--text2); font-size: 14.5px; line-height: 1.75; margin-bottom: 12px; }
+.card p:last-child { margin-bottom: 0; }
+
+/* HIGHLIGHT BOXES */
+.box {
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+  border-left: 4px solid; font-size: 14px; line-height: 1.7;
+}
+.box.info { background: var(--blue-light); border-color: var(--blue); color: var(--navy); }
+.box.warn { background: var(--amber-light); border-color: var(--amber); color: #78350f; }
+.box.danger { background: var(--red-light); border-color: var(--red); color: #7f1d1d; }
+.box.success { background: var(--green-light); border-color: var(--green); color: #14532d; }
+.box.purple { background: var(--purple-light); border-color: var(--purple); color: #4c1d95; }
+[data-theme="dark"] .box.info { color: #93c5fd; }
+[data-theme="dark"] .box.warn { color: #fcd34d; }
+[data-theme="dark"] .box.danger { color: #fca5a5; }
+[data-theme="dark"] .box.success { color: #86efac; }
+[data-theme="dark"] .box.purple { color: #c4b5fd; }
+.box strong { font-weight: 700; }
+.box-title { font-weight: 700; font-size: 12px; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; opacity: 0.8; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead { background: var(--surface2); }
+th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text3); border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; line-height: 1.5; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* KEYWORDS */
+.keywords { display: flex; flex-wrap: wrap; gap: 8px; }
+.keyword {
+  background: var(--blue-light); color: var(--blue);
+  font-size: 12px; font-weight: 600; padding: 6px 14px;
+  border-radius: 99px; border: 1.5px solid rgba(37,99,235,0.2);
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 0.3px;
+  transition: all var(--transition); cursor: default;
+}
+.keyword:hover { background: var(--blue); color: white; }
+
+/* FLASHCARDS */
+.flashcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.flashcard {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  min-height: 140px; cursor: pointer;
+  perspective: 800px; position: relative;
+}
+.flashcard-inner {
+  position: relative; width: 100%; height: 100%; min-height: 140px;
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  transform-style: preserve-3d;
+}
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  backface-visibility: hidden; border-radius: 11px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 18px; text-align: center;
+}
+.flashcard-front { background: var(--surface); }
+.flashcard-back { background: linear-gradient(135deg, var(--blue), var(--navy)); color: white; transform: rotateY(180deg); }
+.flashcard-front .q { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.5; }
+.flashcard-back .a { font-size: 12.5px; line-height: 1.6; }
+.flashcard-hint { font-size: 10px; color: var(--text3); margin-top: 10px; }
+
+/* QUIZ */
+.quiz-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.quiz-q { font-size: 15px; font-weight: 600; margin-bottom: 18px; line-height: 1.6; }
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 16px; border-radius: 10px;
+  border: 1.5px solid var(--border); cursor: pointer;
+  font-size: 14px; color: var(--text2); transition: all var(--transition);
+  background: var(--surface);
+}
+.quiz-opt:hover { border-color: var(--blue); background: var(--blue-light); color: var(--text); }
+.quiz-opt.correct { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.quiz-opt.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+.quiz-opt-letter {
+  width: 26px; height: 26px; border-radius: 99px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--surface2); border: 1.5px solid var(--border);
+}
+.quiz-explanation {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--blue-light); border-radius: 10px;
+  font-size: 13.5px; color: var(--navy); line-height: 1.65;
+  border-left: 4px solid var(--blue); display: none;
+}
+.quiz-explanation.show { display: block; animation: fadeIn 0.3s ease; }
+[data-theme="dark"] .quiz-explanation { color: #93c5fd; }
+
+/* TIMELINE */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--border); border-radius: 99px; }
+.timeline-item { position: relative; margin-bottom: 24px; }
+.timeline-dot {
+  position: absolute; left: -23px; top: 4px;
+  width: 12px; height: 12px; border-radius: 99px;
+  background: var(--blue); border: 2.5px solid var(--surface);
+  box-shadow: 0 0 0 3px var(--blue-light);
+}
+.timeline-item.red .timeline-dot { background: var(--red); box-shadow: 0 0 0 3px var(--red-light); }
+.timeline-item.green .timeline-dot { background: var(--green); box-shadow: 0 0 0 3px var(--green-light); }
+.timeline-time { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.timeline-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+.timeline-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* PROGRESS */
+.progress-wrap { margin-bottom: 8px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.progress-track { background: var(--surface2); border-radius: 99px; height: 8px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--blue), var(--blue-mid)); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.progress-bar.red { background: linear-gradient(90deg, var(--red), #ef4444); }
+.progress-bar.green { background: linear-gradient(90deg, var(--green), #22c55e); }
+.progress-bar.amber { background: linear-gradient(90deg, var(--amber), #f59e0b); }
+
+/* EXAM MODE */
+.exam-header {
+  background: linear-gradient(135deg, #7f1d1d, var(--red));
+  color: white; border-radius: 18px; padding: 28px 32px; margin-bottom: 28px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.exam-timer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 36px; font-weight: 700;
+}
+.exam-timer.warning { color: #fca5a5; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+/* SIMPLIFIED MODE */
+.simplified-card {
+  background: linear-gradient(135deg, var(--surface), var(--surface2));
+  border: 2px solid var(--border); border-radius: 18px; padding: 28px;
+  margin-bottom: 20px; position: relative; overflow: hidden;
+  transition: all var(--transition);
+}
+.simplified-card::after {
+  content: attr(data-emoji);
+  position: absolute; right: 20px; top: 20px; font-size: 40px; opacity: 0.15;
+}
+.simplified-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.simplified-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 10px; }
+.simplified-one-liner {
+  font-size: 16px; font-weight: 500; color: var(--blue); margin-bottom: 12px;
+  padding: 10px 14px; background: var(--blue-light); border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
+.simplified-body { font-size: 14px; color: var(--text2); line-height: 1.8; }
+.simplified-body strong { color: var(--text); }
+
+/* MIND MAP */
+.mindmap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+  overflow-x: auto;
+}
+.mindmap-title { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 14px; }
+.mindmap-center {
+  display: flex; flex-direction: column; align-items: center;
+}
+.mindmap-node {
+  padding: 10px 18px; border-radius: 99px; font-weight: 600; font-size: 13px;
+  margin: 4px; display: inline-block; cursor: default;
+  transition: transform var(--transition);
+}
+.mindmap-node:hover { transform: scale(1.05); }
+.mindmap-node.root { background: var(--blue); color: white; font-size: 15px; padding: 12px 24px; }
+.mindmap-node.child { background: var(--blue-light); color: var(--blue); }
+.mindmap-node.leaf { background: var(--surface2); color: var(--text2); font-size: 12px; }
+.mindmap-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+
+/* CLINICAL EXAMPLE */
+.clinical-case {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--red); border-radius: var(--radius);
+  padding: 22px; margin-bottom: 16px;
+}
+.clinical-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--red-light); color: var(--red);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
+}
+.clinical-body { font-size: 14px; color: var(--text2); line-height: 1.75; }
+.clinical-body strong { color: var(--text); }
+
+/* NUTRITION BOX */
+.nutrition-box {
+  background: linear-gradient(135deg, var(--green-light), rgba(22,163,74,0.05));
+  border: 1.5px solid var(--green); border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.nutrition-title { font-weight: 700; color: var(--green); font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.nutrition-body { font-size: 13.5px; color: var(--text2); line-height: 1.7; }
+[data-theme="dark"] .nutrition-body { color: #86efac; }
+
+/* QUICK TIPS */
+.tip-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tip-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 14px; background: var(--amber-light);
+  border-radius: 9px; font-size: 13.5px; color: var(--text2); line-height: 1.55;
+}
+.tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+[data-theme="dark"] .tip-item { color: #fcd34d; }
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+.animate-in { animation: fadeIn 0.4s ease forwards; }
+
+/* SEARCH RESULTS */
+.search-results {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  z-index: 200; max-height: 340px; overflow-y: auto;
+  display: none;
+}
+.search-results.show { display: block; animation: fadeIn 0.2s ease; }
+.search-result-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; cursor: pointer; transition: background var(--transition);
+  border-bottom: 1px solid var(--border);
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: var(--surface2); }
+.sr-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.sr-title { font-size: 13.5px; font-weight: 600; }
+.sr-cat { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .main { margin-left: 0; }
+  .hamburger { display: flex; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .content-grid { grid-template-columns: 1fr; }
+  .flashcard-grid { grid-template-columns: 1fr; }
+  .page { padding: 16px; }
+  .home-hero { padding: 28px 24px; }
+  .hero-title { font-size: 24px; }
+}
+@media (max-width: 500px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .categories-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 0 16px; }
+}
+
+/* OVERLAY */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 90; display: none;
+}
+.overlay.show { display: block; }
+
+/* FAVORITE BTN */
+.fav-btn {
+  padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1.5px solid var(--border); color: var(--text3);
+  transition: all var(--transition);
+}
+.fav-btn.active { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+.fav-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+/* NOTA AREA */
+.nota-area {
+  width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px; font-size: 13px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; resize: vertical;
+  min-height: 90px; outline: none; transition: border-color var(--transition);
+}
+.nota-area:focus { border-color: var(--blue); }
+
+/* TOPIC LIST */
+.topic-list { display: flex; flex-direction: column; gap: 8px; }
+.topic-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; background: var(--surface2); border-radius: 10px;
+  cursor: pointer; transition: all var(--transition); border: 1px solid transparent;
+  font-size: 14px; font-weight: 500;
+}
+.topic-item:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+.topic-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); width: 24px; }
+.topic-check { margin-left: auto; color: var(--green); font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">Ip</div>
+    <div>
+      <div class="logo-text">ImunoPath</div>
+      <div class="logo-sub">Plataforma de Estudos</div>
+    </div>
+  </div>
+  <div class="sidebar-search">
+    <div class="sidebar-search-wrap">
+      <input type="text" placeholder="Buscar tópico..." oninput="filterNav(this.value)" id="sidebarSearch">
+    </div>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <div class="nav-section">
+      <div class="nav-section-title">Geral</div>
+      <button class="nav-item active" onclick="showPage('home')"><span class="icon">🏠</span>Início</button>
+      <button class="nav-item" onclick="showPage('simplified')"><span class="icon">⚡</span>Simplificado</button>
+      <button class="nav-item" onclick="showPage('exam')"><span class="icon">🧪</span>Modo Prova</button>
+      <button class="nav-item" onclick="showPage('quiz')"><span class="icon">❓</span>Quizzes</button>
+      <button class="nav-item" onclick="showPage('schedule')"><span class="icon">📅</span>Cronograma<span class="badge">Novo</span></button>
+      <button class="nav-item" onclick="showPage('favorites')"><span class="icon">⭐</span>Favoritos</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Categorias</div>
+      <button class="nav-item" onclick="showCategory('inflamacao')"><span class="icon">🔥</span>Inflamação</button>
+      <button class="nav-item" onclick="showCategory('reparo')"><span class="icon">🔬</span>Reparo Tecidual</button>
+      <button class="nav-item" onclick="showCategory('circulatorio')"><span class="icon">🫀</span>Dist. Circulatórios</button>
+      <button class="nav-item" onclick="showCategory('celular')"><span class="icon">🧬</span>Adaptação Celular</button>
+      <button class="nav-item" onclick="showCategory('neoplasia')"><span class="icon">🧫</span>Neoplasias</button>
+      <button class="nav-item" onclick="showCategory('digestorio')"><span class="icon">🫁</span>Sistema Digestório</button>
+      <button class="nav-item" onclick="showCategory('metabolismo')"><span class="icon">⚗️</span>Erros do Metabolismo</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">+Cobrados em Prova</div>
+      <button class="nav-item" onclick="showTopic('inflamacao-aguda')"><span class="icon">🔴</span>Inflamação Aguda</button>
+      <button class="nav-item" onclick="showTopic('metastase')"><span class="icon">🔴</span>Metástase</button>
+      <button class="nav-item" onclick="showTopic('edema')"><span class="icon">🔴</span>Edema</button>
+      <button class="nav-item" onclick="showTopic('cicatrizacao')"><span class="icon">🔴</span>Cicatrização</button>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="topbar-btn hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-search">
+      <span class="topbar-search-icon">⌕</span>
+      <input type="text" placeholder="Pesquisar tópicos, conceitos, doenças..." oninput="globalSearch(this.value)" id="globalSearchInput">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" onclick="toggleTheme()" title="Alternar tema" id="themeBtn">🌙</button>
+      <button class="topbar-btn" onclick="showPage('favorites')" title="Favoritos">⭐</button>
+      <button class="topbar-btn" onclick="showPage('exam')" title="Modo Prova" style="background:var(--red-light);color:var(--red);border-color:var(--red-light)">⏱</button>
+    </div>
+    <div class="progress-bar-top"><div class="progress-fill" id="globalProgress"></div></div>
+  </header>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page" id="page-home">
+    <div class="home-hero animate-in">
+      <div class="hero-label">📚 Plataforma Acadêmica · Nutrição & Saúde</div>
+      <h1 class="hero-title">Imunologia &amp; <em>Patologia Geral</em></h1>
+      <p class="hero-desc">Estude de forma inteligente, visual e eficiente. Resumos, mapas mentais, flashcards, questões e muito mais — tudo em um só lugar.</p>
+      <div class="hero-btns">
+        <button class="btn btn-white" onclick="showPage('simplified')">⚡ Revisão Rápida</button>
+        <button class="btn btn-ghost" onclick="showPage('exam')">🧪 Modo Prova</button>
+        <button class="btn btn-ghost" onclick="showPage('quiz')">❓ Quizzes</button>
+      </div>
+    </div>
+
+    <div class="stats-row animate-in" style="animation-delay:0.1s">
+      <div class="stat-card">
+        <div class="stat-icon blue">📖</div>
+        <div><div class="stat-val">7</div><div class="stat-lbl">Categorias</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">🔬</div>
+        <div><div class="stat-val">60+</div><div class="stat-lbl">Tópicos</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="stat-val">120+</div><div class="stat-lbl">Questões</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">🃏</div>
+        <div><div class="stat-val">80+</div><div class="stat-lbl">Flashcards</div></div>
+      </div>
+    </div>
+
+    <div class="section-header animate-in" style="animation-delay:0.15s">
+      <h2 class="section-title">Categorias <span>Principais</span></h2>
+    </div>
+    <div class="categories-grid animate-in" style="animation-delay:0.2s">
+
+      <div class="category-card red" onclick="showCategory('inflamacao')">
+        <div class="cat-header">
+          <div class="cat-icon red">🔥</div>
+          <div><div class="cat-title">Inflamação</div><div class="cat-subtitle">Aguda, Crônica, Mediadores</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">Neutrófilos</span><span class="tag">Citocinas</span><span class="tag">Sinais Cardinais</span><span class="tag">Exsudato</span><span class="tag">Granuloma</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">14 tópicos · 3 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card blue" onclick="showCategory('reparo')">
+        <div class="cat-header">
+          <div class="cat-icon blue">🔬</div>
+          <div><div class="cat-title">Reparo Tecidual</div><div class="cat-subtitle">Cicatrização, Colágeno, Angiogênese</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">Cicatrização 1ª</span><span class="tag">Quelóide</span><span class="tag">Colágeno</span><span class="tag">MEC</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">10 tópicos · 2 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card amber" onclick="showCategory('circulatorio')">
+        <div class="cat-header">
+          <div class="cat-icon amber">🫀</div>
+          <div><div class="cat-title">Distúrbios Circulatórios</div><div class="cat-subtitle">Edema, Infarto, Embolia, Choque</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">Isquemia</span><span class="tag">Hemorragia</span><span class="tag">Êmbolo</span><span class="tag">Choque</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">13 tópicos · 4 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card green" onclick="showCategory('celular')">
+        <div class="cat-header">
+          <div class="cat-icon green">🧬</div>
+          <div><div class="cat-title">Adaptação Celular</div><div class="cat-subtitle">Atrofia, Hipertrofia, Metaplasia</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">Hiperplasia</span><span class="tag">Displasia</span><span class="tag">Atrofia</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">5 tópicos · 2 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card purple" onclick="showCategory('neoplasia')">
+        <div class="cat-header">
+          <div class="cat-icon purple">🧫</div>
+          <div><div class="cat-title">Neoplasias</div><div class="cat-subtitle">Tumores, Metástase, Carcinogênese</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">Benigno</span><span class="tag">Maligno</span><span class="tag">Metástase</span><span class="tag">Apoptose</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">12 tópicos · 5 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card teal" onclick="showCategory('digestorio')">
+        <div class="cat-header">
+          <div class="cat-icon teal">🫁</div>
+          <div><div class="cat-title">Sistema Digestório</div><div class="cat-subtitle">Gastrite, Úlcera, Colelitíase</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">DRGE</span><span class="tag">Úlcera Péptica</span><span class="tag">Colecistite</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">7 tópicos · 3 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="category-card red" onclick="showCategory('metabolismo')">
+        <div class="cat-header">
+          <div class="cat-icon red">⚗️</div>
+          <div><div class="cat-title">Erros do Metabolismo</div><div class="cat-subtitle">Fenilcetonúria, Tirosinemia</div></div>
+        </div>
+        <div class="cat-tags">
+          <span class="tag">PKU</span><span class="tag">Tirosinemia I</span><span class="tag">Defeitos Enzimáticos</span>
+        </div>
+        <div class="cat-footer">
+          <span class="cat-count">5 tópicos · 2 casos clínicos</span>
+          <div class="cat-arrow">→</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="section-header animate-in" style="animation-delay:0.25s">
+      <h2 class="section-title">Seu <span>Progresso</span></h2>
+    </div>
+    <div class="card animate-in" style="animation-delay:0.3s">
+      <div class="progress-wrap" style="margin-bottom:16px">
+        <div class="progress-label"><span>🔥 Inflamação</span><span>65%</span></div>
+        <div class="progress-track"><div class="progress-bar red" style="width:65%"></div></div>
+      </div>
+      <div class="progress-wrap" style="margin-bottom:16px">
+        <div class="progress-label"><span>🔬 Reparo Tecidual</span><span>40%</span></div>
+        <div class="progress-track"><div class="progress-bar" style="width:40%"></div></div>
+      </div>
+      <div class="progress-wrap" style="margin-bottom:16px">
+        <div class="progress-label"><span>🧫 Neoplasias</span><span>20%</span></div>
+        <div class="progress-track"><div class="progress-bar amber" style="width:20%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>🫀 Dist. Circulatórios</span><span>55%</span></div>
+        <div class="progress-track"><div class="progress-bar green" style="width:55%"></div></div>
+      </div>
+    </div>
+
+    <!-- MOST TESTED -->
+    <div class="section-header animate-in" style="animation-delay:0.35s">
+      <h2 class="section-title">🔴 Mais <span>Cobrados em Prova</span></h2>
+    </div>
+    <div class="card animate-in" style="animation-delay:0.4s">
+      <div class="topic-list">
+        <div class="topic-item" onclick="showTopic('inflamacao-aguda')"><span class="topic-num">01</span>Inflamação Aguda vs Crônica — diferenças fundamentais<span class="topic-check">✓</span></div>
+        <div class="topic-item" onclick="showTopic('sinais-cardinais')"><span class="topic-num">02</span>Sinais Cardinais da Inflamação (Celsus + dor)</div>
+        <div class="topic-item" onclick="showTopic('metastase')"><span class="topic-num">03</span>Vias de Metástase e Carcinogênese</div>
+        <div class="topic-item" onclick="showTopic('edema')"><span class="topic-num">04</span>Tipos de Edema e Mecanismos</div>
+        <div class="topic-item" onclick="showTopic('cicatrizacao')"><span class="topic-num">05</span>Cicatrização 1ª x 2ª Intenção — Quelóide</div>
+        <div class="topic-item" onclick="showTopic('fenilcetonuria')"><span class="topic-num">06</span>Fenilcetonúria — Tratamento Dietético</div>
+        <div class="topic-item" onclick="showTopic('choque')"><span class="topic-num">07</span>Tipos de Choque — Patogênese</div>
+        <div class="topic-item" onclick="showTopic('neoplasia-benigna')"><span class="topic-num">08</span>Benigno x Maligno — Características</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CATEGORY PAGE ===== -->
+  <div class="page hidden" id="page-category">
+    <button class="detail-back" onclick="showPage('home')">← Voltar ao Início</button>
+    <div class="detail-header" id="catDetailHeader"></div>
+    <div class="tabs" id="catTabs">
+      <button class="tab-btn active" onclick="switchCatTab('topics',this)">📋 Tópicos</button>
+      <button class="tab-btn" onclick="switchCatTab('mindmap',this)">🧠 Mapa Mental</button>
+      <button class="tab-btn" onclick="switchCatTab('flashcards',this)">🃏 Flashcards</button>
+    </div>
+    <div id="catTabContent"></div>
+  </div>
+
+  <!-- ===== TOPIC DETAIL ===== -->
+  <div class="page hidden" id="page-topic">
+    <button class="detail-back" id="topicBack" onclick="goBackFromTopic()">← Voltar</button>
+    <div class="detail-header" id="topicHeader">
+      <div class="detail-icon red" id="topicIcon">🔥</div>
+      <div class="detail-meta">
+        <h1 id="topicTitle">Inflamação Aguda</h1>
+        <p id="topicDesc">Resposta imediata e inespecífica do organismo</p>
+        <div class="detail-chips" id="topicChips"></div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:flex-start">
+        <button class="fav-btn" id="favBtn" onclick="toggleFav()">☆ Favoritar</button>
+      </div>
+    </div>
+    <div class="tabs" id="topicTabs">
+      <button class="tab-btn active" onclick="switchTab('resumo',this)">📖 Resumo</button>
+      <button class="tab-btn" onclick="switchTab('avancado',this)">🔬 Avançado</button>
+      <button class="tab-btn" onclick="switchTab('clinical',this)">🏥 Casos Clínicos</button>
+      <button class="tab-btn" onclick="switchTab('tabelas',this)">📊 Tabelas</button>
+      <button class="tab-btn" onclick="switchTab('flashcards',this)">🃏 Flashcards</button>
+      <button class="tab-btn" onclick="switchTab('questoes',this)">❓ Questões</button>
+      <button class="tab-btn" onclick="switchTab('keywords',this)">🔑 Palavras-chave</button>
+      <button class="tab-btn" onclick="switchTab('nutri',this)">🥗 Nutrição</button>
+    </div>
+    <div class="content-grid">
+      <div class="content-main" id="topicMain"></div>
+      <div class="content-side" id="topicSide"></div>
+    </div>
+  </div>
+
+  <!-- ===== SIMPLIFIED PAGE ===== -->
+  <div class="page hidden" id="page-simplified">
+    <div style="margin-bottom:28px">
+      <button class="detail-back" onclick="showPage('home')">← Voltar</button>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:30px;margin-bottom:8px">⚡ Patologia <span style="color:var(--blue)">Simplificada</span></h1>
+      <p style="color:var(--text2);font-size:15px">Explicações extremamente fáceis para revisão rápida antes da prova.</p>
+    </div>
+    <div id="simplifiedContent"></div>
+  </div>
+
+  <!-- ===== EXAM PAGE ===== -->
+  <div class="page hidden" id="page-exam">
+    <div class="exam-header">
+      <div>
+        <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;margin-bottom:6px">🧪 Modo Prova</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:4px">Simulado Completo</div>
+        <div style="opacity:0.75;font-size:14px">Questões aleatórias com correção automática</div>
+      </div>
+      <div style="text-align:center">
+        <div class="exam-timer" id="examTimer">15:00</div>
+        <div style="font-size:11px;opacity:0.7;margin-top:4px">TEMPO RESTANTE</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap">
+      <button class="btn btn-danger" onclick="startExam()" id="startExamBtn">▶ Iniciar Simulado</button>
+      <button class="btn" style="background:var(--surface2);color:var(--text2);border:1.5px solid var(--border)" onclick="resetExam()">↺ Reiniciar</button>
+    </div>
+    <div id="examContent"></div>
+  </div>
+
+  <!-- ===== QUIZ PAGE ===== -->
+  <div class="page hidden" id="page-quiz">
+    <div style="margin-bottom:28px">
+      <button class="detail-back" onclick="showPage('home')">← Voltar</button>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:8px">❓ Quizzes <span style="color:var(--blue)">Interativos</span></h1>
+      <p style="color:var(--text2)">Pratique com questões comentadas por categoria.</p>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+
+  <!-- ===== SCHEDULE PAGE ===== -->
+  <div class="page hidden" id="page-schedule">
+    <div style="margin-bottom:28px">
+      <button class="detail-back" onclick="showPage('home')">← Voltar</button>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:8px">📅 Cronograma <span style="color:var(--blue)">de Estudos</span></h1>
+      <p style="color:var(--text2)">Plano semanal para cobrir todo o conteúdo de Imunologia e Patologia.</p>
+    </div>
+    <div id="scheduleContent"></div>
+  </div>
+
+  <!-- ===== FAVORITES PAGE ===== -->
+  <div class="page hidden" id="page-favorites">
+    <div style="margin-bottom:28px">
+      <button class="detail-back" onclick="showPage('home')">← Voltar</button>
+      <h1 style="font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:8px">⭐ Favoritos</h1>
+    </div>
+    <div id="favContent"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const DATA = {
+  inflamacao: {
+    icon: '🔥', color: 'red', title: 'Inflamação',
+    subtitle: 'Mecanismos de defesa do organismo',
+    topics: [
+      { id:'inflamacao-aguda', title:'Inflamação Aguda', icon:'🔥' },
+      { id:'inflamacao-cronica', title:'Inflamação Crônica', icon:'🟡' },
+      { id:'sinais-cardinais', title:'Sinais Cardinais', icon:'📍' },
+      { id:'mediadores', title:'Mediadores Químicos', icon:'⚗️' },
+      { id:'migracao', title:'Migração Leucocitária', icon:'🚶' },
+      { id:'neutrofilos', title:'Neutrófilos', icon:'🔵' },
+      { id:'citocinas', title:'Citocinas', icon:'📡' },
+      { id:'quimiocinas', title:'Quimiocinas', icon:'🧲' },
+      { id:'exsudato', title:'Exsudato Inflamatório', icon:'💧' },
+      { id:'granuloma', title:'Granulomas', icon:'🔴' },
+      { id:'inf-serosa', title:'Inflamação Serosa', icon:'💦' },
+      { id:'inf-fibrinosa', title:'Inflamação Fibrinosa', icon:'🕸' },
+      { id:'inf-purulenta', title:'Inflamação Purulenta', icon:'🟢' },
+      { id:'fases', title:'Fases da Inflamação', icon:'📊' },
+    ]
+  },
+  reparo: {
+    icon: '🔬', color: 'blue', title: 'Reparo Tecidual',
+    subtitle: 'Regeneração, cicatrização e colágeno',
+    topics: [
+      { id:'regeneracao', title:'Regeneração', icon:'♻️' },
+      { id:'cicatrizacao', title:'Cicatrização', icon:'🩹' },
+      { id:'cic-primaria', title:'Cicatrização Primária', icon:'1️⃣' },
+      { id:'cic-secundaria', title:'Cicatrização Secundária', icon:'2️⃣' },
+      { id:'queloide', title:'Quelóide', icon:'📍' },
+      { id:'cic-hipertrofica', title:'Cicatriz Hipertrófica', icon:'📈' },
+      { id:'colageno', title:'Colágeno', icon:'🧶' },
+      { id:'mec', title:'Matriz Extracelular', icon:'🕸' },
+      { id:'angiogenese', title:'Angiogênese', icon:'🫀' },
+      { id:'proliferacao', title:'Proliferação Celular', icon:'🔢' },
+    ]
+  },
+  circulatorio: {
+    icon: '🫀', color: 'amber', title: 'Distúrbios Circulatórios',
+    subtitle: 'Edema, infarto, embolia e choque',
+    topics: [
+      { id:'hiperemia-ativa', title:'Hiperemia Ativa', icon:'🔴' },
+      { id:'hiperemia-passiva', title:'Hiperemia Passiva', icon:'🔵' },
+      { id:'edema', title:'Edema', icon:'💧' },
+      { id:'hemorragia', title:'Hemorragia', icon:'🩸' },
+      { id:'embolia', title:'Embolia', icon:'🫧' },
+      { id:'embolo', title:'Êmbolo', icon:'🔗' },
+      { id:'isquemia', title:'Isquemia', icon:'⚡' },
+      { id:'infarto', title:'Infarto', icon:'❤️‍🔥' },
+      { id:'choque', title:'Choque', icon:'⚠️' },
+      { id:'tipos-choque', title:'Tipos de Choque', icon:'📋' },
+      { id:'hematoma', title:'Hematoma', icon:'🩸' },
+      { id:'petequias', title:'Petéquias', icon:'🔴' },
+      { id:'purpura', title:'Púrpura', icon:'🟣' },
+    ]
+  },
+  celular: {
+    icon: '🧬', color: 'green', title: 'Adaptação Celular',
+    subtitle: 'Respostas celulares ao estresse',
+    topics: [
+      { id:'atrofia', title:'Atrofia', icon:'📉' },
+      { id:'hipertrofia', title:'Hipertrofia', icon:'📈' },
+      { id:'hiperplasia', title:'Hiperplasia', icon:'🔢' },
+      { id:'metaplasia', title:'Metaplasia', icon:'🔄' },
+      { id:'displasia', title:'Displasia', icon:'⚠️' },
+    ]
+  },
+  neoplasia: {
+    icon: '🧫', color: 'purple', title: 'Neoplasias',
+    subtitle: 'Tumores, metástase e carcinogênese',
+    topics: [
+      { id:'neoplasia-benigna', title:'Tumores Benignos', icon:'🟢' },
+      { id:'neoplasia-maligna', title:'Tumores Malignos', icon:'🔴' },
+      { id:'metastase', title:'Metástase', icon:'🌊' },
+      { id:'carcinogenese', title:'Carcinogênese', icon:'⚗️' },
+      { id:'genes-supressores', title:'Genes Supressores Tumorais', icon:'🛡' },
+      { id:'apoptose', title:'Apoptose', icon:'💀' },
+      { id:'sarcoma', title:'Sarcoma', icon:'🦴' },
+      { id:'carcinoma', title:'Carcinoma', icon:'🧫' },
+      { id:'adenocarcinoma', title:'Adenocarcinoma', icon:'🔬' },
+      { id:'osteoma', title:'Osteoma', icon:'🦷' },
+      { id:'lipoma', title:'Lipoma', icon:'🫓' },
+      { id:'melanoma', title:'Melanoma', icon:'☀️' },
+      { id:'seminoma', title:'Seminoma', icon:'🔵' },
+    ]
+  },
+  digestorio: {
+    icon: '🫁', color: 'teal', title: 'Sistema Digestório',
+    subtitle: 'Patologias gastrointestinais',
+    topics: [
+      { id:'gastrite', title:'Gastrite', icon:'🔴' },
+      { id:'drge', title:'DRGE', icon:'🌊' },
+      { id:'ulcera-gastrica', title:'Úlcera Gástrica', icon:'⚠️' },
+      { id:'ulcera-peptica', title:'Úlcera Péptica', icon:'🔴' },
+      { id:'colelitíase', title:'Colelitíase', icon:'🪨' },
+      { id:'colecistite', title:'Colecistite', icon:'🔥' },
+      { id:'coledocolitíase', title:'Coledocolitíase', icon:'🫀' },
+    ]
+  },
+  metabolismo: {
+    icon: '⚗️', color: 'red', title: 'Erros do Metabolismo',
+    subtitle: 'Doenças metabólicas hereditárias',
+    topics: [
+      { id:'fenilcetonuria', title:'Fenilcetonúria', icon:'🧬' },
+      { id:'tirosinemia', title:'Tirosinemia Tipo I', icon:'⚗️' },
+      { id:'fenilalanina', title:'Fenilalanina', icon:'🔬' },
+      { id:'defeitos-enzimaticos', title:'Defeitos Enzimáticos', icon:'🔩' },
+      { id:'doencas-hereditarias', title:'Doenças Metabólicas Hereditárias', icon:'🧬' },
+    ]
+  }
+};
+
+const TOPICS = {
+  'inflamacao-aguda': {
+    title: 'Inflamação Aguda',
+    icon: '🔥', color: 'red',
+    desc: 'Resposta imediata, inespecífica e de curta duração do organismo a lesões e agentes nocivos.',
+    chips: [{ label:'Imunologia Inata', cls:'blue' }, { label:'Alta Prioridade', cls:'red' }, { label:'Prova', cls:'green' }],
+    category: 'inflamacao',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <div class="box info"><div class="box-title">🔑 Conceito Central</div>A inflamação aguda é uma resposta imediata e inespecífica do organismo a agentes lesivos (micro-organismos, necrose, trauma). Caracteriza-se por exsudação de plasma e migração de leucócitos, principalmente neutrófilos, para o tecido lesado. Dura horas a dias.</div>
+        <p>A inflamação aguda representa a <strong>primeira linha de defesa</strong> do organismo. Ela ocorre de forma rápida, intensa e de duração relativamente curta (horas a poucos dias).</p>
+        <p>Ao contrário da inflamação crônica, é dominada por <strong>neutrófilos</strong> no infiltrado celular, e pelo fenômeno de exsudação vascular.</p>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🏛</span>Sinais Cardinais</div>
+        <p>Descritos por <strong>Aulus Cornelius Celsus</strong> (1º século d.C.) com adição posterior de dor:</p>
+        <div class="table-wrap">
+          <table><thead><tr><th>Sinal</th><th>Latim</th><th>Mecanismo</th></tr></thead><tbody>
+            <tr><td>🔴 Rubor</td><td>Rubor</td><td>Vasodilatação → hiperemia ativa</td></tr>
+            <tr><td>🌡 Calor</td><td>Calor</td><td>Aumento do fluxo sanguíneo</td></tr>
+            <tr><td>💧 Tumor</td><td>Tumor</td><td>Exsudação de líquidos para o interstício</td></tr>
+            <tr><td>😣 Dor</td><td>Dolor</td><td>Bradicinina, prostaglandinas, compressão nervosa</td></tr>
+            <tr><td>🚫 Perda de função</td><td>Functio laesa</td><td>Adicionado por Virchow (dor + edema)</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">⏱</span>Linha do Tempo</div>
+        <div class="timeline">
+          <div class="timeline-item blue"><div class="timeline-dot"></div><div class="timeline-time">0–30 min</div><div class="timeline-title">Vasoconstrição transitória</div><div class="timeline-desc">Vasoconstrição inicial breve seguida de vasodilatação arteriolar.</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">30 min – 2h</div><div class="timeline-title">Vasodilatação + aumento de permeabilidade</div><div class="timeline-desc">Histamina, serotonina e leucotrienos causam abertura de junções endoteliais.</div></div>
+          <div class="timeline-item red"><div class="timeline-dot"></div><div class="timeline-time">2–8h</div><div class="timeline-title">Marginação e diapedese de neutrófilos</div><div class="timeline-desc">Neutrófilos migram para o foco inflamatório. Rolamento → aderência → transmigração.</div></div>
+          <div class="timeline-item green"><div class="timeline-dot"></div><div class="timeline-time">24–48h</div><div class="timeline-title">Resolução ou progressão</div><div class="timeline-desc">Resolução (retorno à normalidade), supuração, fibrose ou cronificação.</div></div>
+        </div>
+      </div>
+    `,
+    avancado: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🔬</span>Mediadores Químicos</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Mediador</th><th>Origem</th><th>Efeito Principal</th></tr></thead><tbody>
+            <tr><td><strong>Histamina</strong></td><td>Mastócitos, basófilos</td><td>↑ permeabilidade vascular (imediato)</td></tr>
+            <tr><td><strong>Serotonina</strong></td><td>Plaquetas</td><td>Vasoconstrição, ↑ permeabilidade</td></tr>
+            <tr><td><strong>Prostaglandinas</strong></td><td>Fosfolipídios de membrana</td><td>Dor, febre, vasodilatação</td></tr>
+            <tr><td><strong>Leucotrienos</strong></td><td>Ácido araquidônico</td><td>Broncoespasmo, quimiotaxia</td></tr>
+            <tr><td><strong>PAF</strong></td><td>Mastócitos, basófilos</td><td>Ativação plaquetária, quimiotaxia</td></tr>
+            <tr><td><strong>IL-1 e TNF-α</strong></td><td>Macrófagos</td><td>Febre, ativação endotelial</td></tr>
+            <tr><td><strong>IL-8 (CXCL8)</strong></td><td>Macrófagos</td><td>Quimiotaxia de neutrófilos</td></tr>
+            <tr><td><strong>Bradicinina</strong></td><td>Sistema calicreína-cinina</td><td>Dor, vasodilatação</td></tr>
+            <tr><td><strong>C3a, C5a</strong></td><td>Complemento</td><td>Opsonização, quimiotaxia, anafilaxia</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🚶</span>Migração Leucocitária — Passo a Passo</div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Passo 1</div><div class="timeline-title">Rolamento (Rolling)</div><div class="timeline-desc"><strong>Selectinas</strong> (E e P-selectina) → ligação fraca ao neutrófilo → rolamento ao longo do endotélio.</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Passo 2</div><div class="timeline-title">Ativação</div><div class="timeline-desc">Quimiocinas (IL-8) ativam integrinas no neutrófilo.</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Passo 3</div><div class="timeline-title">Aderência Firme</div><div class="timeline-desc"><strong>Integrinas</strong> (LFA-1, MAC-1) + ICAM-1/VCAM-1 endoteliais → parada do leucócito.</div></div>
+          <div class="timeline-item red"><div class="timeline-dot"></div><div class="timeline-time">Passo 4</div><div class="timeline-title">Diapedese</div><div class="timeline-desc">Neutrófilos atravessam a parede vascular entre células endoteliais (via PECAM-1).</div></div>
+          <div class="timeline-item green"><div class="timeline-dot"></div><div class="timeline-time">Passo 5</div><div class="timeline-title">Quimiotaxia</div><div class="timeline-desc">Migração em direção ao agente nocivo guiada por C5a, IL-8, LTB4, fMLP.</div></div>
+        </div>
+      </div>
+    `,
+    clinical: `
+      <div class="clinical-case animate-in">
+        <div class="clinical-badge">🏥 Caso Clínico 1</div>
+        <div class="clinical-body"><strong>Paciente:</strong> Homem, 28 anos, espinho de prego no pé.<br>
+        Após 6 horas: dor local, rubor, edema e calor → <strong>inflamação aguda</strong>.<br>
+        Após 48h sem tratamento: pus (acúmulo de neutrófilos mortos) → <strong>inflamação purulenta</strong>.<br>
+        <strong>Raciocínio:</strong> Agente lesivo → histamina/bradicinina → vasodilatação → exsudato → neutrófilos → fagocitose ou supuração.</div>
+      </div>
+      <div class="clinical-case animate-in">
+        <div class="clinical-badge">🏥 Caso Clínico 2 — Apendicite</div>
+        <div class="clinical-body"><strong>Paciente:</strong> Mulher, 19 anos, dor em fossa ilíaca direita, febre 38,5°C, leucocitose com desvio à esquerda.<br>
+        <strong>Patologia:</strong> Apendicite aguda = inflamação aguda purulenta do apêndice.<br>
+        <strong>Leucocitose com desvio à esquerda</strong> = aumento de neutrófilos jovens (bastões) no sangue → indica infecção bacteriana aguda.<br>
+        <strong>IL-1 e TNF-α</strong> atuam no hipotálamo → febre.</div>
+      </div>
+    `,
+    tabelas: `
+      <div class="card animate-in">
+        <div class="card-title">📊 Inflamação Aguda x Crônica</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Característica</th><th>Aguda</th><th>Crônica</th></tr></thead><tbody>
+            <tr><td>Duração</td><td>Dias a semanas</td><td>Semanas a anos</td></tr>
+            <tr><td>Célula predominante</td><td>Neutrófilo (PMN)</td><td>Macrófago, linfócito, plasmócito</td></tr>
+            <tr><td>Edema</td><td>Proeminente</td><td>Leve</td></tr>
+            <tr><td>Exsudato</td><td>Presente</td><td>Ausente ou discreto</td></tr>
+            <tr><td>Vasos</td><td>Dilatados, permeáveis</td><td>Proliferação (angiogênese)</td></tr>
+            <tr><td>Fibrose</td><td>Ausente</td><td>Frequente</td></tr>
+            <tr><td>Lesão tissular</td><td>Reversível (geralmente)</td><td>Mais intensa</td></tr>
+            <tr><td>Exemplos</td><td>Apendicite, faringite</td><td>TBC, artrite reumatoide</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    `,
+    flashcards: [
+      { q: 'Qual é a célula predominante na inflamação aguda?', a: 'Neutrófilo (PMN — polimorfonuclear)' },
+      { q: 'Cite os 5 sinais cardinais da inflamação', a: 'Rubor, Calor, Tumor (edema), Dolor (dor) e Functio laesa (perda de função)' },
+      { q: 'Qual mediador causa dor na inflamação aguda?', a: 'Bradicinina e prostaglandinas (PGE2)' },
+      { q: 'O que é diapedese?', a: 'Passagem de leucócitos pela parede vascular para o tecido lesado' },
+      { q: 'Qual molécula guia a quimiotaxia de neutrófilos?', a: 'C5a, IL-8 (CXCL8), LTB4 e fMLP' },
+      { q: 'Qual tipo de inflamação aguda forma pus?', a: 'Inflamação purulenta (supurativa)' },
+    ],
+    questoes: [
+      { q: 'Sobre a inflamação aguda, é CORRETO afirmar:', opts: ['A célula predominante é o linfócito', 'Tem duração de meses a anos', 'Caracteriza-se por exsudação e infiltrado de neutrófilos', 'Sempre resulta em fibrose'], correct: 2, exp: 'A inflamação aguda caracteriza-se por exsudação vascular e infiltrado celular predominante de neutrófilos. Tem duração de horas a dias. A célula predominante é o neutrófilo, NÃO o linfócito (que predomina na crônica).' },
+      { q: 'O sinal cardinal "tumor" na inflamação corresponde a:', opts: ['Crescimento neoplásico', 'Edema local por exsudação', 'Rubor causado por vasodilatação', 'Necrose tissular'], correct: 1, exp: '"Tumor" em latim significa inchaço. Na inflamação, refere-se ao edema causado pelo extravasamento de líquido do plasma para o interstício, decorrente do aumento de permeabilidade vascular.' },
+    ],
+    keywords: ['Neutrófilo', 'Exsudato', 'Vasodilatação', 'Histamina', 'Bradicinina', 'Diapedese', 'Quimiotaxia', 'C5a', 'IL-8', 'Selectinas', 'Integrinas', 'PMN'],
+    tips: ['Lembre: inflamação AGUDA = Neutrófilo = Neutro de Agudo', 'Sinais cardinais: R.C.T.D.F → Rubor, Calor, Tumor, Dor, Functio laesa', 'Bradicinina = dor; Histamina = permeabilidade; IL-1/TNF = febre'],
+    curiosidades: ['🧠 A inflamação aguda pode resolver completamente — isso se chama "resolução" e é o melhor desfecho.', '🔴 A febre induzida por IL-1 e TNF-α é chamada de resposta de fase aguda e é protetora em infecções leves.'],
+    nutri: 'Ômega-3 (EPA e DHA) inibe a formação de prostaglandinas e leucotrienos pró-inflamatórios, reduzindo a intensidade da inflamação aguda. Antioxidantes (vitamina C, E, polifenóis) neutralizam radicais livres produzidos pelos neutrófilos durante a fagocitose.',
+  },
+
+  'metastase': {
+    title: 'Metástase', icon: '🌊', color: 'purple',
+    desc: 'Disseminação de células tumorais para locais distantes do tumor primário.',
+    chips: [{ label:'Oncologia', cls:'purple' }, { label:'Alta Prioridade', cls:'red' }],
+    category: 'neoplasia',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <div class="box danger"><div class="box-title">⚠️ Conceito</div>Metástase é o processo pelo qual células malignas se desprendem do tumor primário e se instalam em tecidos distantes, formando tumores secundários. É a principal causa de morte por câncer.</div>
+        <p>A capacidade de metastatizar é a característica que fundamentalmente distingue tumores <strong>malignos</strong> de benignos. Tumores benignos <strong>NÃO metastatizam</strong>.</p>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🛤</span>Vias de Disseminação</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Via</th><th>Descrição</th><th>Exemplos</th></tr></thead><tbody>
+            <tr><td>🩸 <strong>Hematogênica</strong></td><td>Pelo sangue (veias → capilares)</td><td>Sarcomas, carcinomas</td></tr>
+            <tr><td>🔗 <strong>Linfática</strong></td><td>Via vasos linfáticos → linfonodos</td><td>Carcinomas (preferencial)</td></tr>
+            <tr><td>🌊 <strong>Transcelômica</strong></td><td>Cavidades: pleural, peritoneal</td><td>Ovário, gástrico</td></tr>
+            <tr><td>🧪 <strong>Iatrogênica</strong></td><td>Durante procedimento cirúrgico</td><td>Tumor de Krukenberg</td></tr>
+            <tr><td>🧠 <strong>Perineural</strong></td><td>Ao longo de nervos</td><td>Próstata, pâncreas</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    `,
+    avancado: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🔬</span>Cascata Metastática</div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Etapa 1</div><div class="timeline-title">Invasão local</div><div class="timeline-desc">Perda de adesão célula-célula (caderinas ↓). Degradação da membrana basal por MMPs.</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Etapa 2</div><div class="timeline-title">Intravasamento</div><div class="timeline-desc">Células tumorais entram em vasos linfáticos ou sanguíneos.</div></div>
+          <div class="timeline-item red"><div class="timeline-dot"></div><div class="timeline-time">Etapa 3</div><div class="timeline-title">Circulação</div><div class="timeline-desc">Sobrevivência no sangue (protegidas por plaquetas).</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Etapa 4</div><div class="timeline-title">Extravasamento</div><div class="timeline-desc">Adesão ao endotélio e saída para o tecido-alvo.</div></div>
+          <div class="timeline-item green"><div class="timeline-dot"></div><div class="timeline-time">Etapa 5</div><div class="timeline-title">Colonização</div><div class="timeline-desc">Crescimento no novo sítio + angiogênese (VEGF).</div></div>
+        </div>
+      </div>
+    `,
+    clinical: `
+      <div class="clinical-case animate-in">
+        <div class="clinical-badge">🏥 Caso Clínico</div>
+        <div class="clinical-body"><strong>Paciente:</strong> Mulher, 52 anos, câncer de mama direita. Biópsia confirma carcinoma ductal invasivo.<br>
+        <strong>Linfonodo sentinela positivo:</strong> indica metástase linfática já ocorreu.<br>
+        <strong>Sítios comuns de metástase do câncer de mama:</strong> Pulmão, osso, fígado, cérebro (regra dos 4 B: Bone, Brain, Breast, Bowel).<br>
+        <strong>Marcadores:</strong> CK (citoqueratina) positivo identifica células epiteliais malignas em linfonodos.</div>
+      </div>
+    `,
+    tabelas: `<div class="card animate-in"><div class="card-title">📊 Tumor Benigno x Maligno</div><div class="table-wrap"><table><thead><tr><th>Característica</th><th>Benigno</th><th>Maligno</th></tr></thead><tbody><tr><td>Crescimento</td><td>Lento, expansivo</td><td>Rápido, infiltrativo</td></tr><tr><td>Cápsula</td><td>Presente</td><td>Ausente</td></tr><tr><td>Metástase</td><td>❌ Nunca</td><td>✅ Sim</td></tr><tr><td>Bordas</td><td>Bem definidas</td><td>Irregulares</td></tr><tr><td>Células</td><td>Diferenciadas</td><td>Pouco diferenciadas (anaplásicas)</td></tr><tr><td>Prognóstico</td><td>Bom</td><td>Variável/grave</td></tr></tbody></table></div></div>`,
+    flashcards: [
+      { q: 'O que é metástase?', a: 'Implantação de células tumorais em sítios distantes do tumor primário, formando tumores secundários.' },
+      { q: 'Qual tipo de tumor NÃO metastatiza?', a: 'Tumores benignos nunca metastatizam.' },
+      { q: 'Via de metástase preferencial dos carcinomas?', a: 'Via linfática (para linfonodos regionais primeiro).' },
+      { q: 'Via de metástase preferencial dos sarcomas?', a: 'Via hematogênica (sanguínea).' },
+    ],
+    questoes: [
+      { q: 'A metástase NÃO ocorre em:', opts: ['Carcinoma de cólon', 'Melanoma', 'Lipoma', 'Linfoma'], correct: 2, exp: 'Lipoma é um tumor benigno de tecido adiposo. Tumores benignos não invadem e não metastatizam — são expansivos, encapsulados e bem delimitados.' },
+    ],
+    keywords: ['Metástase', 'Cascata metastática', 'MMPs', 'Caderinas', 'Angiogênese', 'VEGF', 'Linfonodo sentinela', 'Hematogênica', 'Linfática', 'Invasão'],
+    tips: ['Metástase = exclusiva de tumores MALIGNOS', 'Carcinoma → linfática; Sarcoma → hematogênica', 'Fígado e pulmão são os sítios mais comuns de metástase hematogênica'],
+    curiosidades: ['🧠 Células tumorais no sangue são protegidas por plaquetas que formam um "escudo" imunológico.'],
+    nutri: 'Dieta com alto teor de antioxidantes (licopeno, resveratrol, curcumina) pode reduzir a expressão de MMPs e inibir a angiogênese tumoral. O consumo excessivo de carnes processadas está associado a maior risco de carcinoma colorretal.',
+  },
+
+  'edema': {
+    title: 'Edema', icon: '💧', color: 'amber',
+    desc: 'Acúmulo anormal de líquido no espaço intersticial ou em cavidades corporais.',
+    chips: [{ label:'Dist. Circulatório', cls:'blue' }, { label:'Alta Prioridade', cls:'red' }],
+    category: 'circulatorio',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <div class="box warn"><div class="box-title">💧 Conceito</div>Edema é o acúmulo excessivo de líquido no espaço intersticial (edema tecidual) ou em cavidades corporais (hidrotórax, ascite, hidropericárdio).</div>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📊</span>Tipos e Mecanismos</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Mecanismo</th><th>Tipo de Edema</th><th>Exemplo Clínico</th></tr></thead><tbody>
+            <tr><td>↑ Pressão hidrostática</td><td>Transudato</td><td>ICC direita, cirrose, TVP</td></tr>
+            <tr><td>↓ Pressão oncótica (↓ albumina)</td><td>Transudato</td><td>Sínd. nefrótica, cirrose, desnutrição</td></tr>
+            <tr><td>↑ Permeabilidade vascular</td><td>Exsudato</td><td>Inflamação, queimaduras, sepse</td></tr>
+            <tr><td>Obstrução linfática</td><td>Linfoedema</td><td>Filariose, linfedema pós-mastectomia</td></tr>
+            <tr><td>Retenção de sódio</td><td>Transudato</td><td>Insuficiência renal</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    `,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">🔬</span>Transudato x Exsudato</div><div class="table-wrap"><table><thead><tr><th>Característica</th><th>Transudato</th><th>Exsudato</th></tr></thead><tbody><tr><td>Proteínas</td><td>&lt;3 g/dL</td><td>&gt;3 g/dL</td></tr><tr><td>Densidade</td><td>&lt;1.012</td><td>&gt;1.020</td></tr><tr><td>LDH</td><td>Baixo</td><td>Alto</td></tr><tr><td>Células</td><td>Poucas</td><td>Muitas (leucócitos)</td></tr><tr><td>Mecanismo</td><td>Desequilíbrio pressão</td><td>Inflamação</td></tr><tr><td>Aspecto</td><td>Claro, seroso</td><td>Turvo, pode ter pus</td></tr></tbody></table></div></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Caso Clínico</div><div class="clinical-body"><strong>Paciente:</strong> Criança, 5 anos, edema periorbitário, ascite, proteinúria maciça (>3,5g/dia).<br><strong>Diagnóstico:</strong> Síndrome Nefrótica.<br><strong>Mecanismo do edema:</strong> ↓ albumina sérica → ↓ pressão oncótica → saída de líquido para o interstício.<br><strong>Relevância Nutricional:</strong> Restrição de sódio + suplementação proteica controlada.</div></div>`,
+    tabelas: `<div class="card animate-in"><div class="card-title">📊 Principais Tipos de Edema</div><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Localização</th><th>Causa</th></tr></thead><tbody><tr><td>Ascite</td><td>Cavidade peritoneal</td><td>Cirrose, ICC</td></tr><tr><td>Hidrotórax</td><td>Pleura</td><td>ICC, neoplasia</td></tr><tr><td>Anasarca</td><td>Todo o corpo</td><td>Sínd. nefrótica grave</td></tr><tr><td>Linfoedema</td><td>Membros</td><td>Filariose, cirurgia</td></tr><tr><td>Angioedema</td><td>Pele/mucosas</td><td>Alérgico (histamina)</td></tr></tbody></table></div></div>`,
+    flashcards: [
+      { q: 'Qual o mecanismo do edema na síndrome nefrótica?', a: 'Perda de albumina na urina → ↓ pressão oncótica → extravasamento de líquido para o interstício.' },
+      { q: 'O que é anasarca?', a: 'Edema generalizado em todo o corpo, incluindo cavidades e subcutâneo.' },
+      { q: 'Diferença entre transudato e exsudato?', a: 'Transudato: pobre em proteínas, sem inflamação. Exsudato: rico em proteínas, com inflamação.' },
+    ],
+    questoes: [
+      { q: 'O edema da síndrome nefrótica ocorre principalmente por:', opts: ['Aumento da pressão hidrostática', 'Obstrução linfática', 'Redução da pressão oncótica por hipoalbuminemia', 'Inflamação vascular'], correct: 2, exp: 'Na síndrome nefrótica, há perda maciça de proteínas pela urina (proteinúria ≥3,5g/dia), especialmente albumina. A hipoalbuminemia reduz a pressão oncótica do plasma, favorecendo o extravasamento de líquido para o interstício (edema por desequilíbrio de forças de Starling).' },
+    ],
+    keywords: ['Transudato', 'Exsudato', 'Albumina', 'Pressão oncótica', 'Pressão hidrostática', 'Ascite', 'Linfoedema', 'Anasarca', 'Starling'],
+    tips: ['Hipoalbuminemia = edema por ↓ pressão oncótica (sínd. nefrótica, cirrose, desnutrição)', 'ICC direita = ↑ pressão hidrostática = edema periférico', 'Kwashiorkor = edema por carência proteica grave'],
+    curiosidades: ['🧠 No Kwashiorkor (desnutrição proteica), o abdômen distendido é causado pela ascite — resultado de hipoalbuminemia severa.'],
+    nutri: 'Hipoalbuminemia por desnutrição proteica (Kwashiorkor) causa edema. Restrição de sódio é fundamental no manejo do edema cardíaco e nefrótico. Nutricionistas devem monitorar albumina sérica como marcador de estado nutricional e risco de edema.',
+  },
+
+  'cicatrizacao': {
+    title: 'Cicatrização', icon: '🩹', color: 'blue',
+    desc: 'Processo de reparo tissular após lesão, envolvendo hemostasia, inflamação, proliferação e remodelação.',
+    chips: [{ label:'Reparo', cls:'blue' }, { label:'Colágeno', cls:'green' }],
+    category: 'reparo',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Fases da Cicatrização</div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Fase 1 (imediata)</div><div class="timeline-title">Hemostasia</div><div class="timeline-desc">Vasoconstrição + agregação plaquetária + formação do coágulo de fibrina. Plaquetas liberam TGF-β e PDGF.</div></div>
+          <div class="timeline-item red"><div class="timeline-dot"></div><div class="timeline-time">1–4 dias</div><div class="timeline-title">Inflamação</div><div class="timeline-desc">Neutrófilos → limpeza da ferida. Macrófagos → fagocitose + liberação de fatores de crescimento (VEGF, FGF).</div></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">4–21 dias</div><div class="timeline-title">Proliferação</div><div class="timeline-desc">Angiogênese, fibroplasia (fibroblastos → colágeno tipo III), epitelização. Tecido de granulação.</div></div>
+          <div class="timeline-item green"><div class="timeline-dot"></div><div class="timeline-time">21 dias – 2 anos</div><div class="timeline-title">Remodelação</div><div class="timeline-desc">Colágeno III → Colágeno I. MMPs degradam colágeno excessivo. A cicatriz nunca recupera 100% da resistência original (máx ~80%).</div></div>
+        </div>
+      </div>
+    `,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">📊</span>1ª x 2ª Intenção</div><div class="table-wrap"><table><thead><tr><th>Característica</th><th>1ª Intenção</th><th>2ª Intenção</th></tr></thead><tbody><tr><td>Bordas</td><td>Aproximadas (sutura)</td><td>Afastadas, abertas</td></tr><tr><td>Exsudato</td><td>Mínimo</td><td>Abundante</td></tr><tr><td>Cicatriz</td><td>Fina, linear</td><td>Extensa, larga</td></tr><tr><td>Inflamação</td><td>Discreta</td><td>Intensa</td></tr><tr><td>Contração</td><td>Mínima</td><td>Significativa</td></tr><tr><td>Exemplo</td><td>Incisão cirúrgica</td><td>Úlcera, queimadura</td></tr></tbody></table></div></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Quelóide</div><div class="clinical-body"><strong>Paciente:</strong> Homem, 25 anos, negro, cicatriz elevada, avermelhada, após acne no tórax.<br><strong>Diagnóstico:</strong> Quelóide — crescimento excessivo de colágeno que ultrapassa os limites da lesão original.<br><strong>Diferença com cicatriz hipertrófica:</strong> O quelóide ultrapassa as bordas da ferida; a hipertrófica fica dentro. Quelóide tem maior recidiva após excisão.<br><strong>Predisposição:</strong> Maior em pele escura, lobo da orelha, esterno.</div></div>`,
+    tabelas: `<div class="card animate-in"><div class="card-title">📊 Quelóide x Cicatriz Hipertrófica</div><div class="table-wrap"><table><thead><tr><th></th><th>Quelóide</th><th>Hipertrófica</th></tr></thead><tbody><tr><td>Limites</td><td>Ultrapassa a ferida</td><td>Respeita os limites</td></tr><tr><td>Regressão espontânea</td><td>Não</td><td>Pode regredir</td></tr><tr><td>Recorrência pós-excisão</td><td>Alta</td><td>Baixa</td></tr><tr><td>Predisposição racial</td><td>Pele escura</td><td>Qualquer</td></tr></tbody></table></div></div>`,
+    flashcards: [
+      { q: 'Qual colágeno predomina no tecido de granulação?', a: 'Colágeno tipo III (provisório), depois substituído pelo tipo I na remodelação.' },
+      { q: 'O que é quelóide?', a: 'Cicatriz exuberante com depósito excessivo de colágeno que ultrapassa os limites da ferida original.' },
+      { q: 'Qual a resistência máxima da cicatriz madura?', a: 'Cerca de 70-80% da resistência do tecido original.' },
+    ],
+    questoes: [
+      { q: 'Na cicatrização por segunda intenção, em comparação à primeira intenção, ocorre:', opts: ['Menor contração da ferida', 'Maior formação de tecido de granulação', 'Cicatriz mais fina', 'Menor infiltrado inflamatório'], correct: 1, exp: 'A cicatrização por segunda intenção ocorre em feridas com bordas afastadas, infecção ou perda tecidual. Requer maior quantidade de tecido de granulação para preenchimento, mais intenso infiltrado inflamatório e maior contração da ferida (por miofibroblastos).' },
+    ],
+    keywords: ['Colágeno tipo I e III', 'Tecido de granulação', 'Angiogênese', 'TGF-β', 'VEGF', 'Quelóide', 'Miofibroblasto', 'MMPs', 'Remodelação', 'Hemostasia'],
+    tips: ['Colágeno III (fraco) → III → I (forte) — "A cicatriz vai ficando forte com o tempo"', 'Vitamina C é essencial para síntese de colágeno (hidroxilação da prolina e lisina)', 'Quelóide = fora dos limites; Hipertrófica = dentro dos limites'],
+    curiosidades: ['🧠 Em deficiência de vitamina C (escorbuto), as feridas não cicatrizam adequadamente pois o colágeno sintetizado é instável.'],
+    nutri: 'Vitamina C é cofator essencial para a hidroxilase de prolil e lisil, enzimas que estabilizam o colágeno. Zinco, proteína e vitamina A também são fundamentais. Pacientes desnutridos têm cicatrização prejudicada. Nutricionistas devem avaliar estado nutricional em pós-operatório.',
+  },
+
+  'fenilcetonuria': {
+    title: 'Fenilcetonúria (PKU)', icon: '🧬', color: 'red',
+    desc: 'Erro inato do metabolismo dos aminoácidos com deficiência de fenilalanina hidroxilase.',
+    chips: [{ label:'EIM', cls:'red' }, { label:'Nutrição', cls:'green' }, { label:'Triagem Neonatal', cls:'blue' }],
+    category: 'metabolismo',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <div class="box danger"><div class="box-title">⚠️ Conceito</div>Fenilcetonúria (PKU) é um erro inato do metabolismo causado pela deficiência da enzima <strong>fenilalanina hidroxilase (PAH)</strong>, que converte fenilalanina em tirosina. Resulta em acúmulo de fenilalanina no sangue e cérebro.</div>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">🔬</span>Fisiopatologia</div>
+        <p>Fenilalanina ↑ → ultrapassa barreira hematoencefálica → interfere na síntese de neurotransmissores (serotonina, dopamina) → <strong>deficiência intelectual progressiva</strong>.</p>
+        <div class="box info"><div class="box-title">🧬 Genética</div>Herança <strong>autossômica recessiva</strong>. Gene PAH no cromossomo 12q23. Frequência: 1:10.000 nascidos vivos no Brasil.</div>
+      </div>
+    `,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">📊</span>Manifestações Clínicas</div><div class="table-wrap"><table><thead><tr><th>Sistema</th><th>Manifestação</th></tr></thead><tbody><tr><td>Neurológico</td><td>DI grave, convulsões, espasticidade</td></tr><tr><td>Comportamental</td><td>Hiperatividade, irritabilidade, autismo</td></tr><tr><td>Dermatológico</td><td>Eczema, pele clara, cabelo loiro (↓ melanina)</td></tr><tr><td>Odor</td><td>Urina com odor de "mofo" (ácido fenilpirúvico)</td></tr><tr><td>Triagem</td><td>Teste do pezinho (1ª semana de vida)</td></tr></tbody></table></div></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Caso Clínico</div><div class="clinical-body"><strong>Paciente:</strong> Lactente, 6 meses, teste do pezinho alterado (Phe > 10 mg/dL), pele clara, cabelo loiro, irritabilidade.<br><strong>Diagnóstico:</strong> PKU clássica.<br><strong>Tratamento Nutricional:</strong> Dieta com restrição rigorosa de fenilalanina. Fórmulas metabólicas sem Phe. Monitoramento frequente de Phe sérica. PKU materna = risco de embriopatia se mãe não controlada na gravidez.</div></div>`,
+    tabelas: `<div class="card animate-in"><div class="card-title">📊 PKU x Tirosinemia Tipo I</div><div class="table-wrap"><table><thead><tr><th></th><th>PKU</th><th>Tirosinemia Tipo I</th></tr></thead><tbody><tr><td>Enzima deficiente</td><td>Fenilalanina hidroxilase</td><td>Fumarilacetoacetato hidrolase</td></tr><tr><td>Aminoácido acumulado</td><td>Fenilalanina</td><td>Tirosina, sucinilacetona</td></tr><tr><td>Principal dano</td><td>Cérebro</td><td>Fígado, rins</td></tr><tr><td>Triagem</td><td>Teste do pezinho</td><td>Teste do pezinho</td></tr><tr><td>Tratamento</td><td>Dieta pobre em Phe</td><td>NTBC + dieta pobre em Phe+Tyr</td></tr></tbody></table></div></div>`,
+    flashcards: [
+      { q: 'Qual enzima está deficiente na PKU?', a: 'Fenilalanina hidroxilase (PAH) — que converte fenilalanina em tirosina.' },
+      { q: 'Como é diagnosticada a PKU?', a: 'Teste do pezinho (triagem neonatal) na 1ª semana de vida. Fenilalanina > 10 mg/dL.' },
+      { q: 'Por que crianças com PKU têm cabelo loiro e pele clara?', a: 'Excesso de Phe inibe a tirosinase → ↓ síntese de melanina.' },
+    ],
+    questoes: [
+      { q: 'A fenilcetonúria resulta da deficiência de:', opts: ['Tirosinase', 'Fenilalanina hidroxilase', 'Fumarilacetoacetato hidrolase', 'Homogentisato oxidase'], correct: 1, exp: 'A PKU é causada pela deficiência de fenilalanina hidroxilase (PAH), enzima hepática que catalisa a conversão de fenilalanina em tirosina. Sem essa enzima, a fenilalanina se acumula e seus metabólitos tóxicos causam dano cerebral.' },
+    ],
+    keywords: ['Fenilalanina', 'Tirosina', 'PAH', 'Teste do pezinho', 'Autossômica recessiva', 'DI', 'Restrição dietética', 'Sucinilacetona', 'NTBC'],
+    tips: ['PKU = "Phe que se acumula" → dano cerebral', 'Odor de mofo = ácido fenilpirúvico na urina', 'Tratar ANTES do desenvolvimento neurológico (triagem neonatal é fundamental)'],
+    curiosidades: ['🧠 A PKU foi a primeira doença tratável por dieta descoberta em genética. Assim, o conceito de "nutrição como tratamento" nasceu com ela nos anos 1950.'],
+    nutri: 'A PKU é por excelência uma doença tratada pela nutrição. A dieta com restrição de fenilalanina (evitar proteínas naturais, usar fórmulas metabólicas isentas de Phe) é o pilar do tratamento. Nutricionistas especializados em EIM são essenciais. Monitoramento frequente dos níveis séricos de Phe garante crescimento e desenvolvimento neurológico adequados.',
+  },
+
+  'choque': {
+    title: 'Choque', icon: '⚠️', color: 'amber',
+    desc: 'Estado de hipoperfusão tissular generalizada, levando à disfunção celular e falência de órgãos.',
+    chips: [{ label:'Urgência', cls:'red' }, { label:'Circulatório', cls:'blue' }],
+    category: 'circulatorio',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <div class="box danger"><div class="box-title">⚠️ Emergência</div>Choque é um estado de hipoperfusão sistêmica caracterizado por débito cardíaco inadequado ou distribuição anormal do fluxo, resultando em oferta insuficiente de oxigênio aos tecidos → falência celular → morte.</div>
+      </div>
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📊</span>Tipos de Choque</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Tipo</th><th>Mecanismo</th><th>Exemplo</th></tr></thead><tbody>
+            <tr><td>🩸 <strong>Hipovolêmico</strong></td><td>↓ Volume sanguíneo</td><td>Hemorragia, queimaduras, desidratação</td></tr>
+            <tr><td>❤️ <strong>Cardiogênico</strong></td><td>↓ Função cardíaca</td><td>IAM, arritmia grave</td></tr>
+            <tr><td>🔗 <strong>Distributivo</strong></td><td>Vasodilatação maciça</td><td>Séptico, anafilático, neurogênico</td></tr>
+            <tr><td>🫁 <strong>Obstrutivo</strong></td><td>Obstrução ao fluxo</td><td>TEP, tamponamento cardíaco</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    `,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">🔬</span>Fases do Choque</div><div class="timeline"><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Fase 1</div><div class="timeline-title">Compensada (reversível inicial)</div><div class="timeline-desc">Mecanismos compensatórios: taquicardia, vasoconstrição, retenção de Na+ e H₂O.</div></div><div class="timeline-item red"><div class="timeline-dot"></div><div class="timeline-time">Fase 2</div><div class="timeline-title">Progressiva (reversível tardia)</div><div class="timeline-desc">Falência dos mecanismos compensatórios. Hipóxia tissular, acidose metabólica, disfunção orgânica.</div></div><div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-time">Fase 3</div><div class="timeline-title">Irreversível</div><div class="timeline-desc">Falência de múltiplos órgãos (CIVD, IRA, SDRA). Alta mortalidade mesmo com tratamento.</div></div></div></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Choque Séptico</div><div class="clinical-body"><strong>Paciente:</strong> Mulher, 65 anos, sepse por E. coli. Hipotensão (PA 80/50), taquicardia (130bpm), febre, extremidades quentes (choque quente).<br><strong>Mecanismo:</strong> LPS bacteriano → TNF-α, IL-1, IL-6 → vasodilatação maciça → distribuição anormal do fluxo.<br><strong>Choque séptico = distributivo com componente hipovolêmico relativo.</strong></div></div>`,
+    tabelas: '',
+    flashcards: [
+      { q: 'Qual é o tipo mais comum de choque?', a: 'Choque hipovolêmico (por hemorragia ou desidratação).' },
+      { q: 'O choque anafilático pertence a qual categoria?', a: 'Choque distributivo — mediado por histamina e IgE, causando vasodilatação maciça.' },
+    ],
+    questoes: [
+      { q: 'O choque cardiogênico ocorre por:', opts: ['Perda de volume sanguíneo', 'Vasodilatação periférica maciça', 'Falência da bomba cardíaca', 'Obstrução vascular pulmonar'], correct: 2, exp: 'No choque cardiogênico, o coração perde a capacidade de manter débito cardíaco adequado (ex: infarto agudo do miocárdio extenso). O problema primário é a falência da bomba, não perda de volume ou vasodilatação.' },
+    ],
+    keywords: ['Hipoperfusão', 'Hipovolêmico', 'Cardiogênico', 'Séptico', 'Anafilático', 'Taquicardia', 'Hipotensão', 'CIVD', 'LPS', 'TNF-α'],
+    tips: ['Choque = Hipoperfusão → Hipóxia → Morte celular', 'Hipovolêmico: pele fria + taquicardia. Séptico (quente): extremidades quentes inicialmente', 'CIVD = complicação grave do choque séptico e hemorrágico'],
+    curiosidades: ['🧠 No choque anafilático por alergia alimentar (amendoim, por ex.), a adrenalina (epinefrina) é o único tratamento efetivo de emergência — causa vasoconstrição e broncodilatação.'],
+    nutri: 'No choque hipovolêmico por desnutrição grave, a reposição de eletrólitos deve ser cuidadosa (risco de síndrome de realimentação). Nutricionistas em UTI acompanham pacientes em choque para suporte nutricional via SNE (sonda) ou NP (parenteral).',
+  },
+
+  'neoplasia-benigna': {
+    title: 'Tumores Benignos vs Malignos', icon: '🟢', color: 'purple',
+    desc: 'Características que diferenciam neoplasias benignas de malignas.',
+    chips: [{ label:'Oncologia', cls:'purple' }, { label:'Fundamental', cls:'blue' }],
+    category: 'neoplasia',
+    resumo: `
+      <div class="card animate-in">
+        <div class="card-title"><span class="icon">📖</span>Definição</div>
+        <p><strong>Neoplasia</strong> é uma proliferação anormal e relativamente autônoma de células, que persiste mesmo após cessado o estímulo indutor. Pode ser benigna ou maligna.</p>
+        <div class="box success"><div class="box-title">🟢 Benigno</div>Crescimento lento, expansivo, encapsulado. Células bem diferenciadas. Não invade nem metastatiza. Raramente mata (exceto localização crítica).</div>
+        <div class="box danger"><div class="box-title">🔴 Maligno</div>Crescimento rápido, infiltrativo, sem cápsula. Células anaplásicas. Invade e metastatiza. Causa morte se não tratado.</div>
+      </div>
+    `,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">📊</span>Nomenclatura de Tumores</div><div class="table-wrap"><table><thead><tr><th>Tecido de Origem</th><th>Benigno</th><th>Maligno</th></tr></thead><tbody><tr><td>Epitélio glandular</td><td>Adenoma</td><td>Adenocarcinoma</td></tr><tr><td>Epitélio escamoso</td><td>Papiloma</td><td>Carcinoma epidermoide</td></tr><tr><td>Tecido adiposo</td><td>Lipoma</td><td>Lipossarcoma</td></tr><tr><td>Osso</td><td>Osteoma</td><td>Osteossarcoma</td></tr><tr><td>Músculo liso</td><td>Leiomioma</td><td>Leiomiossarcoma</td></tr><tr><td>Vasos</td><td>Hemangioma</td><td>Angiossarcoma</td></tr><tr><td>Melanócitos</td><td>Nevo (pinta)</td><td>Melanoma</td></tr></tbody></table></div></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Caso Clínico</div><div class="clinical-body"><strong>Paciente A:</strong> Mulher, 35 anos, nódulo mamário de 2 cm, móvel, bem delimitado, sem dor → Fibroadenoma (BENIGNO).<br><strong>Paciente B:</strong> Mulher, 48 anos, nódulo fixo, duro, com retração de pele → Carcinoma ductal (MALIGNO).<br><strong>Regra ABCDE do melanoma:</strong> Assimetria, Bordas irregulares, Cor variada, Diâmetro >6mm, Evolução.</div></div>`,
+    tabelas: `<div class="card animate-in"><div class="card-title">📊 Comparação Fundamental</div><div class="table-wrap"><table><thead><tr><th>Característica</th><th>Benigno</th><th>Maligno</th></tr></thead><tbody><tr><td>Crescimento</td><td>Lento</td><td>Rápido</td></tr><tr><td>Diferenciação</td><td>Alta</td><td>Baixa (anaplasia)</td></tr><tr><td>Cápsula</td><td>Sim</td><td>Não</td></tr><tr><td>Invasão local</td><td>Não</td><td>Sim</td></tr><tr><td>Metástase</td><td>Nunca</td><td>Frequente</td></tr><tr><td>Mitoses</td><td>Raras, normais</td><td>Abundantes, atípicas</td></tr><tr><td>Necrose</td><td>Rara</td><td>Frequente</td></tr></tbody></table></div></div>`,
+    flashcards: [
+      { q: 'Qual tumor benigno do músculo liso do útero?', a: 'Leiomioma (também chamado de mioma uterino).' },
+      { q: 'O que é anaplasia?', a: 'Perda de diferenciação celular, com células atípicas, pleomórficas — marca dos tumores malignos.' },
+      { q: 'Tumor benigno de gordura?', a: 'Lipoma. O maligno é o lipossarcoma.' },
+    ],
+    questoes: [
+      { q: 'Qual característica é EXCLUSIVA de tumores malignos?', opts: ['Crescimento celular', 'Angiogênese', 'Metástase', 'Mitose'], correct: 2, exp: 'A capacidade de metastatizar — de disseminar células para tecidos distantes — é exclusiva de tumores malignos. Tumores benignos crescem, podem ter mitoses e induzem angiogênese, mas NUNCA metastatizam.' },
+    ],
+    keywords: ['Anaplasia', 'Metástase', 'Diferenciação', 'Invasão', 'Cápsula', 'Lipoma', 'Adenoma', 'Carcinoma', 'Sarcoma', 'Benignidade', 'Malignidade'],
+    tips: ['Benigno = -oma (em geral): lipoma, adenoma, fibroma', 'Maligno: carcinoma (epitelial), sarcoma (mesenquimal), blastoma (embrionário)', 'Exceções: melanoma, linfoma, seminoma = malignos apesar do "-oma"'],
+    curiosidades: ['🧠 Melanoma é chamado assim por razões históricas, mas é altamente maligno — um dos cânceres com pior prognóstico quando metastático.'],
+    nutri: 'Dieta rica em fibras, frutas e vegetais está associada à redução de risco de carcinoma colorretal. Antioxidantes inibem a carcinogênese química. Obesidade é fator de risco para vários carcinomas (mama, endométrio, cólon).',
+  },
+
+  'sinais-cardinais': {
+    title: 'Sinais Cardinais', icon: '📍', color: 'red',
+    desc: 'Os 5 sinais clássicos da inflamação descritos por Celsus e Virchow.',
+    chips: [{ label:'Inflamação', cls:'red' }, { label:'Clássico', cls:'blue' }],
+    category: 'inflamacao',
+    resumo: `<div class="card animate-in"><div class="card-title"><span class="icon">📖</span>Os 5 Sinais</div><div class="table-wrap"><table><thead><tr><th>Sinal</th><th>Latim</th><th>Mecanismo</th><th>Mediadores</th></tr></thead><tbody><tr><td>🔴 Rubor</td><td>Rubor</td><td>Vasodilatação → hiperemia</td><td>Histamina, prostaglandinas</td></tr><tr><td>🌡 Calor</td><td>Calor</td><td>↑ fluxo sanguíneo local</td><td>Histamina, bradicinina</td></tr><tr><td>💧 Edema</td><td>Tumor</td><td>Exsudação de proteínas e fluido</td><td>Histamina, C5a</td></tr><tr><td>😣 Dor</td><td>Dolor</td><td>Estímulo de nociceptores</td><td>Bradicinina, PGE2</td></tr><tr><td>🚫 Perda de função</td><td>Functio laesa</td><td>Dor + edema + inibição nervosa</td><td>Soma dos anteriores</td></tr></tbody></table></div></div>`,
+    avancado: `<div class="card animate-in"><div class="card-title"><span class="icon">🔬</span>Mecanismo Vascular</div><p>A sequência vascular da inflamação aguda inicia com <strong>vasoconstrição transitória</strong> (segundos), seguida de <strong>vasodilatação arteriolar</strong> (mediada por histamina e NO) que causa rubor e calor. O aumento de permeabilidade permite saída de proteínas plasmáticas → edema oncótico (tumor). A bradicinina e PGE2 sensibilizam nociceptores → dor.</p></div>`,
+    clinical: `<div class="clinical-case animate-in"><div class="clinical-badge">🏥 Artrite Aguda</div><div class="clinical-body">Articulação do joelho com: vermelhidão (rubor), quente ao toque (calor), inchada (tumor/edema), dolorosa (dolor), e paciente não consegue dobrar o joelho (functio laesa). Todos os 5 sinais presentes = inflamação aguda articular.</div></div>`,
+    tabelas: '',
+    flashcards: [
+      { q: 'Quem descreveu os primeiros 4 sinais da inflamação?', a: 'Aulus Cornelius Celsus, no século I d.C.' },
+      { q: 'Quem adicionou o 5º sinal (functio laesa)?', a: 'Rudolf Virchow, no século XIX.' },
+      { q: 'Qual mediador é o principal responsável pela dor inflamatória?', a: 'Bradicinina e prostaglandina E2 (PGE2).' },
+    ],
+    questoes: [
+      { q: 'O sinal cardinal "calor" na inflamação aguda resulta de:', opts: ['Pirexia sistêmica', 'Aumento do fluxo sanguíneo local por vasodilatação', 'Metabolismo acelerado dos leucócitos', 'Fibrose local'], correct: 1, exp: 'O calor local (não confundir com febre sistêmica) resulta do aumento do fluxo sanguíneo para a área lesada. Histamina e óxido nítrico causam vasodilatação arteriolar, trazendo sangue quente (temperatura corporal central) para a superfície.' },
+    ],
+    keywords: ['Rubor', 'Calor', 'Tumor', 'Dolor', 'Functio laesa', 'Celsus', 'Virchow', 'Histamina', 'Bradicinina', 'PGE2'],
+    tips: ['Mnemônico: R.C.T.D.F → "Rei Come Tigre Depois de Fugir"', 'Os 4 primeiros = Celsus; o 5º = Virchow'],
+    curiosidades: ['🧠 Celsus foi um médico romano que compilou o conhecimento médico grego em latim — não era médico praticante, mas seu trabalho preservou séculos de medicina.'],
+    nutri: 'Anti-inflamatórios naturais como ômega-3, cúrcuma (curcumina) e gengibre reduzem a produção de prostaglandinas pró-inflamatórias, aliviando rubor, calor e dor.',
+  }
+};
+
+const SEARCH_INDEX = [];
+Object.entries(DATA).forEach(([catId, cat]) => {
+  cat.topics.forEach(t => {
+    SEARCH_INDEX.push({ id: t.id, title: t.title, cat: cat.title, icon: t.icon, color: cat.color, catId });
+  });
+});
+
+const SIMPLIFIED_DATA = [
+  { emoji: '🔥', title: 'Inflamação Aguda', one: 'O corpo "grita" por socorro quando está machucado.', body: 'Quando você leva um tombo e a área fica <strong>vermelha, quente, inchada e doída</strong> — isso é inflamação aguda. Seu corpo está mandando neutrófilos para o lugar, como "soldados de emergência". Dura horas a dias.' },
+  { emoji: '🦠', title: 'Inflamação Crônica', one: 'Uma guerra que não termina — meses ou anos.', body: 'Quando a inflamação não resolve, o corpo manda "gestores" (macrófagos e linfócitos) em vez de soldados. Aparece fibrose, dano permanente. Exemplo: tuberculose, artrite reumatoide.' },
+  { emoji: '🩹', title: 'Cicatrização', one: 'Construção de uma nova "parede" no tecido destruído.', body: 'Acontece em 4 fases: <strong>hemostasia → inflamação → proliferação → remodelação</strong>. O colágeno tipo III aparece primeiro (fraco), depois vira tipo I (forte). Vitamina C é essencial!' },
+  { emoji: '💧', title: 'Edema', one: 'Água "escapando" dos vasos para o espaço errado.', body: 'Pode ser por pressão alta dentro do vaso (ICC), falta de proteína no sangue (desnutrição, sínd. nefrótica) ou inflamação. Transudato = sem inflamação; Exsudato = com inflamação.' },
+  { emoji: '🟢', title: 'Tumor Benigno', one: 'O vizinho barulhento — incomoda, mas não invade sua casa.', body: 'Cresce devagar, tem capinha (cápsula), não vai para outros órgãos. Células parecidas com o normal. Exemplo: lipoma (caroço de gordura), fibroadenoma mamário.' },
+  { emoji: '🔴', title: 'Tumor Maligno', one: 'O invasor — entra em outros territórios sem pedir licença.', body: 'Cresce rápido, invade tecidos vizinhos, pode fazer metástase (viajar para outros órgãos). Células deformadas (anaplásicas). Exemplos: carcinoma, sarcoma, melanoma.' },
+  { emoji: '🧬', title: 'Fenilcetonúria (PKU)', one: 'O corpo não consegue "quebrar" a fenilalanina — ela envenena o cérebro.', body: 'Falta a enzima fenilalanina hidroxilase. A fenilalanina acumula e danifica o cérebro → deficiência intelectual se não tratada. Diagnóstico: teste do pezinho. Tratamento: <strong>dieta com restrição de fenilalanina</strong>.' },
+  { emoji: '⚠️', title: 'Choque', one: 'O corpo sem gasolina suficiente para os órgãos.', body: 'Órgãos não recebem sangue (oxigênio) suficiente. Tipos: hipovolêmico (perde sangue), cardiogênico (coração fraco), séptico (bactérias dilatam tudo), anafilático (alergia grave).' },
+  { emoji: '🌊', title: 'Metástase', one: 'Células do tumor fogem e abrem filiais em outros lugares.', body: 'Exclusiva de tumores malignos. Vai pelo sangue (hematogênica) ou linfáticos. Sarcomas preferem sangue; carcinomas preferem linfa. Fígado e pulmão são destinos mais comuns.' },
+];
+
+const EXAM_QUESTIONS = [
+  { q:'A célula predominante na inflamação aguda é:', opts:['Linfócito','Neutrófilo','Macrófago','Plasmócito'], correct:1, exp:'Neutrófilo (PMN) predomina na inflamação aguda. Na crônica, prevalecem macrófagos e linfócitos.' },
+  { q:'O sinal cardinal "tumor" refere-se a:', opts:['Neoplasia','Edema local','Hipertermia','Necrose'], correct:1, exp:'"Tumor" em latim = inchaço. É o edema causado pelo extravasamento de líquido rico em proteínas para o interstício.' },
+  { q:'A metástase é EXCLUSIVA de:', opts:['Tumores benignos','Tumores malignos','Inflamações crônicas','Displasias'], correct:1, exp:'Metástase é a disseminação tumoral para sítios distantes — exclusiva de tumores MALIGNOS. Benignos NUNCA metastatizam.' },
+  { q:'Na PKU, qual enzima está deficiente?', opts:['Tirosinase','Fenilalanina hidroxilase','Fumarilacetoacetato hidrolase','DOPA descarboxilase'], correct:1, exp:'PKU = deficiência de fenilalanina hidroxilase (PAH), que converte Phe em Tyr. Resulta em acúmulo de fenilalanina → neurotóxico.' },
+  { q:'O quelóide difere da cicatriz hipertrófica porque:', opts:['Tem mais colágeno tipo I','Ultrapassa os limites da ferida original','Tem menor recidiva','Regride espontaneamente'], correct:1, exp:'O quelóide cresce além dos limites da ferida; a cicatriz hipertrófica respeita os limites. Quelóide tem maior recorrência após excisão.' },
+  { q:'Qual tipo de choque ocorre por vasodilatação maciça mediada por IgE e histamina?', opts:['Hipovolêmico','Cardiogênico','Anafilático','Obstrutivo'], correct:2, exp:'Choque anafilático = distributivo, causado por reação alérgica grave (IgE + antígeno → mastócitos liberam histamina → vasodilatação maciça → hipotensão).' },
+  { q:'O transudato difere do exsudato por ser:', opts:['Rico em proteínas','Pobre em proteínas e sem inflamação','Turbido e com leucócitos','Causado por infecção'], correct:1, exp:'Transudato: pobre em proteínas (<3g/dL), densidade <1.012, mecanismo não inflamatório (desequilíbrio pressórico). Exsudato: rico em proteínas, associado à inflamação.' },
+  { q:'Colágeno tipo III é característico de qual fase da cicatrização?', opts:['Hemostasia','Remodelação','Proliferação (tecido de granulação)','Inflamação'], correct:2, exp:'Na fase proliferativa, fibroblastos produzem colágeno tipo III (fraco, provisório) que forma o tecido de granulação. Na remodelação, o colágeno III é gradualmente substituído por tipo I (mais resistente).' },
+  { q:'Na síndrome nefrótica, o edema resulta principalmente de:', opts:['Aumento da pressão hidrostática','Obstrução linfática','Redução da pressão oncótica por hipoalbuminemia','Inflamação vascular'], correct:2, exp:'Perda de albumina na urina → hipoalbuminemia → ↓ pressão oncótica plasmática → fluido vaza para o interstício → edema. Equação de Starling.' },
+  { q:'Qual via de metástase é preferencial dos carcinomas?', opts:['Hematogênica','Linfática','Transcelômica','Perineural'], correct:1, exp:'Carcinomas (de origem epitelial) metastatizam preferencialmente pela via linfática, para linfonodos regionais primeiro. Sarcomas preferem a via hematogênica.' },
+];
+
+const QUIZ_QUESTIONS = [
+  { cat:'Inflamação', q:'Qual mediador é responsável pela febre na inflamação?', opts:['Histamina','IL-1 e TNF-α','Bradicinina','Leucotrienos'], correct:1, exp:'IL-1 (interleucina-1) e TNF-α (fator de necrose tumoral alfa) são citocinas pirogênicas que agem no hipotálamo via prostaglandinas, elevando o ponto de ajuste térmico → febre.' },
+  { cat:'Reparo', q:'A vitamina C é essencial na cicatrização porque:', opts:['Ativa neutrófilos','É cofator da hidroxilação do colágeno','Estimula angiogênese diretamente','Inibe MMPs'], correct:1, exp:'Vitamina C é cofator das enzimas prolil e lisil hidroxilase, essenciais para a síntese estável do colágeno. Sua deficiência (escorbuto) causa cicatrização deficiente.' },
+  { cat:'Neoplasias', q:'O que é anaplasia?', opts:['Morte celular programada','Perda de diferenciação celular em tumor maligno','Crescimento excessivo benigno','Invasão local'], correct:1, exp:'Anaplasia é a falta de diferenciação celular em tumores malignos, com células pleomórficas, atípicas, mitoses anormais. Quanto maior a anaplasia, pior o prognóstico.' },
+  { cat:'Metabolismo', q:'O teste do pezinho detecta PKU por:', opts:['PCR genética','Dosagem de fenilalanina no sangue','Urina com odor característico','Eletroforese de hemoglobina'], correct:1, exp:'O teste do pezinho (Guthrie modificado) usa cromatografia ou espectrometria de massa para medir os níveis de fenilalanina no sangue seco em papel filtro. Phe >10mg/dL é suspeito de PKU.' },
+  { cat:'Circulatório', q:'Hiperemia ativa difere de passiva porque:', opts:['Tem mais edema','É causada por aumento de fluxo arterial (vasodilatação)','Ocorre por obstrução venosa','Só ocorre em inflamação'], correct:1, exp:'Hiperemia ativa = vasodilatação arteriolar → aumento do fluxo sanguíneo para o tecido (fisiológico: músculo em exercício; patológico: inflamação). Hiperemia passiva (congestão) = obstrução venosa → sangue retido.' },
+];
+
+// ===== STATE =====
+let currentPage = 'home';
+let currentCategory = null;
+let currentTopic = null;
+let favorites = JSON.parse(localStorage.getItem('imunopath_favs') || '[]');
+let examTimer = null;
+let examSeconds = 900;
+let examAnswers = {};
+let currentTab = 'resumo';
+
+// ===== NAVIGATION =====
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(`page-${page}`)?.classList.remove('hidden');
+  currentPage = page;
+  updateNavActive(page);
+  if (page === 'simplified') renderSimplified();
+  if (page === 'quiz') renderQuiz();
+  if (page === 'schedule') renderSchedule();
+  if (page === 'favorites') renderFavorites();
+  if (page === 'exam') renderExamIntro();
+  closeSidebar();
+}
+
+function showCategory(catId) {
+  currentCategory = catId;
+  const cat = DATA[catId];
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-category').classList.remove('hidden');
+
+  const colorMap = { red: '#fee2e2', blue: '#dbeafe', green: '#dcfce7', amber: '#fef3c7', purple: '#ede9fe', teal: '#ccfbf1' };
+  document.getElementById('catDetailHeader').innerHTML = `
+    <div class="detail-icon ${cat.color}" style="background:${colorMap[cat.color]||'#dbeafe'};font-size:28px">${cat.icon}</div>
+    <div class="detail-meta">
+      <h1>${cat.title}</h1>
+      <p>${cat.subtitle}</p>
+      <div class="detail-chips">
+        <span class="chip blue">${cat.topics.length} tópicos</span>
+        <span class="chip green">Flashcards disponíveis</span>
+      </div>
+    </div>
+  `;
+  switchCatTab('topics', document.querySelector('#catTabs .tab-btn'));
+  closeSidebar();
+}
+
+function switchCatTab(tab, btn) {
+  document.querySelectorAll('#catTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const cat = DATA[currentCategory];
+  const el = document.getElementById('catTabContent');
+
+  if (tab === 'topics') {
+    el.innerHTML = `<div class="topic-list">${cat.topics.map((t,i) => `
+      <div class="topic-item" onclick="showTopic('${t.id}')">
+        <span class="topic-num">${String(i+1).padStart(2,'0')}</span>
+        <span style="font-size:18px">${t.icon}</span> ${t.title}
+        ${TOPICS[t.id] ? '<span class="topic-check" title="Conteúdo disponível">✓</span>' : ''}
+      </div>`).join('')}</div>`;
+  } else if (tab === 'mindmap') {
+    el.innerHTML = `<div class="mindmap"><div class="mindmap-title">Mapa Mental — ${cat.title}</div>
+      <div class="mindmap-center">
+        <div class="mindmap-node root">${cat.icon} ${cat.title}</div>
+        <div class="mindmap-row">${cat.topics.slice(0,8).map(t=>`<span class="mindmap-node child">${t.icon} ${t.title}</span>`).join('')}</div>
+        <div class="mindmap-row">${cat.topics.slice(8).map(t=>`<span class="mindmap-node leaf">${t.title}</span>`).join('')}</div>
+      </div></div>`;
+  } else if (tab === 'flashcards') {
+    const allFC = cat.topics.flatMap(t => (TOPICS[t.id]?.flashcards || []));
+    if (!allFC.length) { el.innerHTML = `<div class="card"><p>Flashcards desta categoria em breve.</p></div>`; return; }
+    el.innerHTML = `<div class="flashcard-grid">${allFC.map((fc,i) => `
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="flashcard-inner">
+          <div class="flashcard-front"><div class="q">${fc.q}</div><div class="flashcard-hint">Toque para ver resposta</div></div>
+          <div class="flashcard-back"><div class="a">${fc.a}</div></div>
+        </div></div>`).join('')}</div>`;
+  }
+}
+
+function showTopic(topicId) {
+  const td = TOPICS[topicId];
+  if (!td) {
+    // fallback for topics without full data
+    const found = SEARCH_INDEX.find(s => s.id === topicId);
+    if (found) showCategory(found.catId);
+    return;
+  }
+  currentTopic = topicId;
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-topic').classList.remove('hidden');
+
+  const colorMap = { red:'#fee2e2', blue:'#dbeafe', green:'#dcfce7', amber:'#fef3c7', purple:'#ede9fe', teal:'#ccfbf1' };
+  document.getElementById('topicIcon').style.background = colorMap[td.color] || '#dbeafe';
+  document.getElementById('topicIcon').textContent = td.icon;
+  document.getElementById('topicTitle').textContent = td.title;
+  document.getElementById('topicDesc').textContent = td.desc;
+  document.getElementById('topicChips').innerHTML = td.chips.map(c => `<span class="chip ${c.cls}">${c.label}</span>`).join('');
+  updateFavBtn();
+  switchTab('resumo', document.querySelector('#topicTabs .tab-btn'));
+  closeSidebar();
+}
+
+function goBackFromTopic() {
+  if (currentCategory) showCategory(currentCategory);
+  else showPage('home');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('#topicTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentTab = tab;
+  const td = TOPICS[currentTopic];
+  if (!td) return;
+
+  const main = document.getElementById('topicMain');
+  const side = document.getElementById('topicSide');
+  side.innerHTML = renderSide(td);
+
+  const tabContent = {
+    resumo: td.resumo,
+    avancado: td.avancado || `<div class="card"><p>Conteúdo avançado em desenvolvimento.</p></div>`,
+    clinical: td.clinical || `<div class="card"><p>Casos clínicos em desenvolvimento.</p></div>`,
+    tabelas: td.tabelas || `<div class="card"><p>Tabelas em desenvolvimento.</p></div>`,
+    flashcards: renderFlashcards(td),
+    questoes: renderQuestoes(td),
+    keywords: renderKeywords(td),
+    nutri: renderNutri(td),
+  };
+  main.innerHTML = tabContent[tab] || `<div class="card"><p>Em desenvolvimento.</p></div>`;
+  main.querySelectorAll('.animate-in').forEach((el,i) => { el.style.animationDelay = `${i*0.07}s`; });
+}
+
+function renderSide(td) {
+  return `
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span>Dicas para Prova</div>
+      <ul class="tip-list">${(td.tips||[]).map(t=>`<li class="tip-item"><span class="tip-icon">📌</span>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🧠</span>Curiosidades</div>
+      ${(td.curiosidades||[]).map(c=>`<div class="box info">${c}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📝</span>Minhas Anotações</div>
+      <textarea class="nota-area" placeholder="Escreva suas anotações aqui..." id="nota_${currentTopic}"
+        oninput="saveNote('${currentTopic}', this.value)">${localStorage.getItem('note_'+currentTopic)||''}</textarea>
+    </div>
+  `;
+}
+
+function renderFlashcards(td) {
+  if (!td.flashcards?.length) return `<div class="card"><p>Flashcards em breve.</p></div>`;
+  return `<div class="flashcard-grid">${td.flashcards.map((fc,i)=>`
+    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front"><div class="q">${fc.q}</div><div class="flashcard-hint">Toque para ver</div></div>
+        <div class="flashcard-back"><div class="a">${fc.a}</div></div>
+      </div></div>`).join('')}</div>`;
+}
+
+function renderQuestoes(td) {
+  if (!td.questoes?.length) return `<div class="card"><p>Questões em breve.</p></div>`;
+  return td.questoes.map((q,qi)=>`
+    <div class="quiz-card animate-in">
+      <div class="quiz-q">Questão ${qi+1}: ${q.q}</div>
+      <div class="quiz-opts">${q.opts.map((o,oi)=>`
+        <div class="quiz-opt" onclick="checkAnswer(this, ${oi}, ${q.correct}, 'exp_q${qi}')">
+          <span class="quiz-opt-letter">${'ABCDE'[oi]}</span>${o}
+        </div>`).join('')}</div>
+      <div class="quiz-explanation" id="exp_q${qi}">💡 <strong>Explicação:</strong> ${q.exp}</div>
+    </div>`).join('');
+}
+
+function renderKeywords(td) {
+  if (!td.keywords?.length) return `<div class="card"><p>Palavras-chave em breve.</p></div>`;
+  return `<div class="card animate-in"><div class="card-title"><span class="icon">🔑</span>Palavras-chave Importantes</div>
+    <div class="keywords">${td.keywords.map(k=>`<span class="keyword">${k}</span>`).join('')}</div></div>`;
+}
+
+function renderNutri(td) {
+  return `<div class="nutrition-box animate-in">
+    <div class="nutrition-title">🥗 Relação com Nutrição e Saúde</div>
+    <div class="nutrition-body">${td.nutri || 'Conteúdo em desenvolvimento.'}</div>
+  </div>`;
+}
+
+// ===== SIMPLIFIED =====
+function renderSimplified() {
+  document.getElementById('simplifiedContent').innerHTML = SIMPLIFIED_DATA.map(d=>`
+    <div class="simplified-card animate-in" data-emoji="${d.emoji}">
+      <div class="simplified-title">${d.emoji} ${d.title}</div>
+      <div class="simplified-one-liner">${d.one}</div>
+      <div class="simplified-body">${d.body}</div>
+    </div>`).join('');
+}
+
+// ===== QUIZ =====
+function renderQuiz() {
+  document.getElementById('quizContent').innerHTML = QUIZ_QUESTIONS.map((q,i)=>`
+    <div class="quiz-card animate-in">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">📌 ${q.cat}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">${q.opts.map((o,oi)=>`
+        <div class="quiz-opt" onclick="checkAnswer(this,${oi},${q.correct},'qexp_${i}')">
+          <span class="quiz-opt-letter">${'ABCDE'[oi]}</span>${o}
+        </div>`).join('')}</div>
+      <div class="quiz-explanation" id="qexp_${i}">💡 <strong>Explicação:</strong> ${q.exp}</div>
+    </div>`).join('');
+}
+
+function checkAnswer(el, selected, correct, expId) {
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.onclick = null; o.style.cursor = 'default'; });
+  opts[correct].classList.add('correct');
+  if (selected !== correct) el.classList.add('wrong');
+  const expEl = document.getElementById(expId);
+  if (expEl) expEl.classList.add('show');
+}
+
+// ===== EXAM =====
+function renderExamIntro() {
+  document.getElementById('examContent').innerHTML = `
+    <div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:48px;margin-bottom:16px">📝</div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:24px;margin-bottom:8px">Pronto para o simulado?</h2>
+      <p style="color:var(--text2);margin-bottom:20px">10 questões aleatórias · 15 minutos · Correção automática</p>
+      <button class="btn btn-danger" onclick="startExam()" style="margin:0 auto">▶ Iniciar Agora</button>
+    </div>`;
+}
+
+function startExam() {
+  examAnswers = {};
+  examSeconds = 900;
+  document.getElementById('startExamBtn').style.display = 'none';
+  updateTimer();
+  if (examTimer) clearInterval(examTimer);
+  examTimer = setInterval(() => {
+    examSeconds--;
+    updateTimer();
+    if (examSeconds <= 0) { clearInterval(examTimer); submitExam(); }
+  }, 1000);
+
+  const shuffled = [...EXAM_QUESTIONS].sort(() => Math.random()-0.5).slice(0,10);
+  window._examQs = shuffled;
+  document.getElementById('examContent').innerHTML = shuffled.map((q,i)=>`
+    <div class="quiz-card animate-in" style="animation-delay:${i*0.05}s">
+      <div style="font-size:12px;font-weight:700;color:var(--text3);margin-bottom:6px">QUESTÃO ${i+1} DE 10</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts">${q.opts.map((o,oi)=>`
+        <div class="quiz-opt" onclick="selectExamAnswer(this,${i},${oi},${q.correct},'eexp_${i}')">
+          <span class="quiz-opt-letter">${'ABCDE'[oi]}</span>${o}
+        </div>`).join('')}</div>
+      <div class="quiz-explanation" id="eexp_${i}">💡 <strong>Explicação:</strong> ${q.exp}</div>
+    </div>`).join('') + `<button class="btn btn-primary" onclick="submitExam()" style="margin-top:8px">✓ Finalizar Simulado</button>`;
+}
+
+function selectExamAnswer(el, qi, selected, correct, expId) {
+  examAnswers[qi] = selected;
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.onclick = null; o.style.cursor = 'default'; });
+  opts[correct].classList.add('correct');
+  if (selected !== correct) el.classList.add('wrong');
+  document.getElementById(expId)?.classList.add('show');
+}
+
+function submitExam() {
+  clearInterval(examTimer);
+  const qs = window._examQs || EXAM_QUESTIONS;
+  const score = Object.entries(examAnswers).filter(([i,a]) => a === qs[i].correct).length;
+  const total = qs.length;
+  const pct = Math.round(score/total*100);
+  const grade = pct >= 70 ? '🏆 Aprovado!' : pct >= 50 ? '📚 Estude mais' : '⚠️ Precisa revisar';
+  document.querySelector('#page-exam .card, #page-exam .quiz-card') && null;
+  const resultHtml = `<div class="card animate-in" style="text-align:center;padding:40px;margin-bottom:20px">
+    <div style="font-size:52px;margin-bottom:12px">${pct>=70?'🏆':pct>=50?'📚':'⚠️'}</div>
+    <div style="font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:8px">${score}/${total}</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:16px">${pct}% de acertos · ${grade}</div>
+    <div class="progress-track" style="max-width:300px;margin:0 auto 20px"><div class="progress-bar ${pct>=70?'green':pct>=50?'':' red'}" style="width:${pct}%"></div></div>
+    <button class="btn btn-primary" onclick="startExam()">↺ Tentar Novamente</button>
+  </div>`;
+  const content = document.getElementById('examContent');
+  content.innerHTML = resultHtml + content.innerHTML;
+  content.scrollTop = 0;
+}
+
+function resetExam() {
+  clearInterval(examTimer);
+  examSeconds = 900;
+  examAnswers = {};
+  document.getElementById('startExamBtn').style.display = '';
+  updateTimer();
+  renderExamIntro();
+}
+
+function updateTimer() {
+  const m = Math.floor(examSeconds/60).toString().padStart(2,'0');
+  const s = (examSeconds%60).toString().padStart(2,'0');
+  const el = document.getElementById('examTimer');
+  if (el) { el.textContent = `${m}:${s}`; el.className = 'exam-timer' + (examSeconds < 120 ? ' warning' : ''); }
+}
+
+// ===== SCHEDULE =====
+function renderSchedule() {
+  const weeks = [
+    { week:1, title:'Inflamação', topics:['Inflamação Aguda','Sinais Cardinais','Mediadores Químicos','Migração Leucocitária'] },
+    { week:2, title:'Inflamação Avançada + Reparo', topics:['Inflamação Crônica','Granulomas','Tipos de Exsudato','Cicatrização 1ª/2ª Intenção'] },
+    { week:3, title:'Reparo + Circulatório', topics:['Quelóide e Cicatriz Hipertrófica','Colágeno e MEC','Edema (tipos)','Hemorragia e Hemostasia'] },
+    { week:4, title:'Distúrbios Circulatórios', topics:['Embolia e Trombose','Isquemia e Infarto','Tipos de Choque','Hiperemia Ativa x Passiva'] },
+    { week:5, title:'Adaptação Celular + Neoplasias', topics:['Atrofia, Hipertrofia, Hiperplasia','Metaplasia e Displasia','Benigno x Maligno','Carcinogênese'] },
+    { week:6, title:'Neoplasias + EIM', topics:['Metástase e vias','Nomenclatura de tumores','PKU e Tirosinemia Tipo I','Revisão Geral'] },
+  ];
+  document.getElementById('scheduleContent').innerHTML = weeks.map(w=>`
+    <div class="card animate-in">
+      <div class="card-title"><span class="icon">📅</span>Semana ${w.week} — ${w.title}</div>
+      <div class="topic-list">${w.topics.map((t,i)=>`
+        <div class="topic-item" style="cursor:default">
+          <span class="topic-num">${['Seg','Ter','Qua','Qui'][i]}</span>${t}
+          <label style="margin-left:auto;cursor:pointer"><input type="checkbox" style="accent-color:var(--blue)"></label>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ===== FAVORITES =====
+function toggleFav() {
+  if (!currentTopic) return;
+  const idx = favorites.indexOf(currentTopic);
+  if (idx > -1) favorites.splice(idx,1);
+  else favorites.push(currentTopic);
+  localStorage.setItem('imunopath_favs', JSON.stringify(favorites));
+  updateFavBtn();
+}
+
+function updateFavBtn() {
+  const btn = document.getElementById('favBtn');
+  if (!btn) return;
+  if (favorites.includes(currentTopic)) { btn.innerHTML = '★ Favoritado'; btn.classList.add('active'); }
+  else { btn.innerHTML = '☆ Favoritar'; btn.classList.remove('active'); }
+}
+
+function renderFavorites() {
+  const el = document.getElementById('favContent');
+  if (!favorites.length) { el.innerHTML = `<div class="card" style="text-align:center;padding:48px"><div style="font-size:40px;margin-bottom:12px">⭐</div><p style="color:var(--text2)">Nenhum tópico favoritado ainda.<br>Clique em ☆ Favoritar em qualquer tópico.</p></div>`; return; }
+  el.innerHTML = `<div class="topic-list">${favorites.map(id=>{
+    const td = TOPICS[id];
+    if (!td) return '';
+    return `<div class="topic-item" onclick="showTopic('${id}')"><span style="font-size:18px">${td.icon}</span>${td.title}<span class="topic-check">★</span></div>`;
+  }).join('')}</div>`;
+}
+
+// ===== SEARCH =====
+const allSearchable = [
+  ...SEARCH_INDEX,
+  ...SIMPLIFIED_DATA.map(d=>({id:'simplified',title:d.title,cat:'Simplificado',icon:d.emoji,color:'blue',catId:'simplified'})),
+];
+
+function globalSearch(val) {
+  const res = document.getElementById('searchResults');
+  if (!val.trim()) { res.classList.remove('show'); return; }
+  const matches = allSearchable.filter(s=>s.title.toLowerCase().includes(val.toLowerCase())).slice(0,7);
+  if (!matches.length) { res.classList.remove('show'); return; }
+  const colorMap = { red:'#fee2e2', blue:'#dbeafe', green:'#dcfce7', amber:'#fef3c7', purple:'#ede9fe', teal:'#ccfbf1' };
+  res.innerHTML = matches.map(m=>`
+    <div class="search-result-item" onclick="handleSearchClick('${m.id}','${m.catId}');document.getElementById('searchResults').classList.remove('show');document.getElementById('globalSearchInput').value=''">
+      <div class="sr-icon" style="background:${colorMap[m.color]||'#dbeafe'}">${m.icon}</div>
+      <div><div class="sr-title">${m.title}</div><div class="sr-cat">${m.cat}</div></div>
+    </div>`).join('');
+  res.classList.add('show');
+}
+
+function handleSearchClick(id, catId) {
+  if (id === 'simplified') showPage('simplified');
+  else if (TOPICS[id]) { currentCategory = catId; showTopic(id); }
+  else showCategory(catId);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.topbar-search')) document.getElementById('searchResults')?.classList.remove('show');
+});
+
+function filterNav(val) {
+  document.querySelectorAll('#sidebarNav .nav-item').forEach(item => {
+    item.style.display = !val || item.textContent.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.dataset.theme === 'dark';
+  html.dataset.theme = isDark ? 'light' : 'dark';
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('imunopath_theme', html.dataset.theme);
+}
+
+// ===== SIDEBAR =====
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function updateNavActive(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+}
+
+function saveNote(id, val) { localStorage.setItem('note_'+id, val); }
+
+// ===== INIT =====
+(function init() {
+  const saved = localStorage.getItem('imunopath_theme');
+  if (saved) { document.documentElement.dataset.theme = saved; document.getElementById('themeBtn').textContent = saved==='dark'?'☀️':'🌙'; }
+})();
+</script>
+</body>
+</html>
